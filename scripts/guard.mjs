@@ -4,7 +4,7 @@ export const DATA = process.env.LIVE_BASE ?? 'https://gridandlap.pages.dev'; con
 /** Reads a file of the version online. Null when it does not exist yet, as before the first publication. */
 export async function live(name, fetcher = fetch) {
   if (process.env.OFFLINE) return null; const r = await fetcher(`${DATA}/data/${name}?t=${Date.now()}`, { signal: AbortSignal.timeout(20000) }).catch((e) => { if (process.env.FIRST || e?.cause?.code === 'ENOTFOUND') return { status: 404 }; throw e; });
-  if (r.status === 404 || r.status === 522) return null; if (!r.ok) throw new Error(`Live ${name}: HTTP ${r.status}`); return r.json();
+  if (r.status === 404) return null; if (!r.ok) throw new Error(`Live ${name}: HTTP ${r.status}`); return r.json();
 }
 const hash = (x) => createHash('sha256').update(JSON.stringify(x)).digest('base64url').slice(0, 8); const map = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v, k)]));
 /** Compact picture of the data: one short code for each result, driver, team and circuit, plus the calendar and the current points. */
