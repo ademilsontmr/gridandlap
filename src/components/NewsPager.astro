@@ -1,0 +1,5 @@
+---
+import { last } from '../lib/news-pages.mjs'; const { now } = Astro.props; const to = (n) => (n === 1 ? '/news/' : `/news/page/${n}/`);
+---
+<nav class="pg" aria-label="News pages">{now > 1 ? <a class="btn" href={to(now - 1)} rel="prev">Newer articles</a> : <span></span>}<span>Page {now} of {last}</span>{now < last ? <a class="btn" href={to(now + 1)} rel="next">Older articles</a> : <span></span>}</nav>
+<style>.pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem}.pg>span{color:var(--mute)}</style>

@@ -1,0 +1,28 @@
+# Reads what people search for about F1 in English and leaves it in the branch "trends", for the writer of the daily articles.
+# The branch always has one commit, so the history of the site stays clean.
+name: Search trends
+on:
+  schedule:
+    - cron: "17 7,19 * * *" # 04:17 and 16:17 in Brasilia, before each article
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: trends
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/trends.mjs --json "$RUNNER_TEMP/topics.json" | tee "$RUNNER_TEMP/topics.txt"
+      - name: Save in the branch trends
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan trends && git rm -rfq . && cp "$RUNNER_TEMP"/topics.* .
+          git add topics.json topics.txt && git commit -qm "[CF-Pages-Skip] Search trends" && git push -qf origin trends

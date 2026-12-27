@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path'; import { tmpdir } from 'node:os'; import { RELEASE, calendar, probe } from '../monitor/src/core.js'; import { live, ledger, guard } from './guard.mjs';
+import { join } from 'node:path'; import { tmpdir } from 'node:os'; import { RELEASE, NEWS, calendar, probe } from '../monitor/src/core.js'; import { live, ledger, guard } from './guard.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CACHE = join(ROOT, '.cache'); const OUT = join(ROOT, 'src/data/generated');
@@ -101,6 +101,8 @@ save('meta', { season, next: next.length ? season + 1 : null, release: rel.tag_n
 // What changed since the version that is online, for the Control Center. A suspicious drop stops the build and the site stays as it is.
 const kept = (n) => JSON.parse(readFileSync(join(OUT, `${n}.json`), 'utf8')); const now = ledger(Object.fromEntries(['races', 'results', 'standings', 'drivers', 'teams', 'circuits', 'gps', 'meta'].map((n) => [n, kept(n)])));
 const [before, was] = await Promise.all([live('ledger.json'), live('status.json')]); const built = new Date().toISOString(); const g = guard(now, before, was?.review, built);
-const sources = { [RELEASE]: tag }; if (next.length) sources[calendar(season + 1)] = await probe(calendar(season + 1));
+// The newest article is a source too: the monitor sees latest.json change in the repository and the next cycle publishes it.
+const latest = JSON.parse(readFileSync(join(ROOT, 'src/content/news/latest.json'), 'utf8')).slug; g.cats.news = [readdirSync(join(ROOT, 'src/content/news')).filter((f) => f.endsWith('.md')).length + Object.keys(JSON.parse(readFileSync(join(ROOT, 'src/data/news-frozen.json'), 'utf8'))).length, was?.sources && was.sources[NEWS] !== latest && latest ? 1 : 0];
+const sources = { [RELEASE]: tag, [NEWS]: latest }; if (next.length) sources[calendar(season + 1)] = await probe(calendar(season + 1));
 const data = join(ROOT, 'public/data'); mkdirSync(data, { recursive: true }); writeFileSync(join(data, 'ledger.json'), JSON.stringify(now)); writeFileSync(join(data, 'status.json'), JSON.stringify({ built, sources, next: now.next, cats: g.cats, changes: g.changes.slice(0, 200), review: g.review }));
 console.log(`Status: ${g.changes.length} changes, ${g.review.length} to review`);

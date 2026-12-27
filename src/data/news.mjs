@@ -1,10 +1,10 @@
-// The articles of /news/, latest first. To add one: put a new object at the top. Its share image is made by the build.
+// The articles of /news/, latest first. New ones are Markdown files in src/content/news/ (docs/news-format.md), two a day. The objects below are the first ten.
 // Then run `npm run freeze`: the text is saved in news-frozen.json with the numbers of the day, so later races never change an old article.
 // Facts that are not in our race data come from the pages listed in `sources`. Numbers in tables come from the data.
 import { driver, team, circuit, code, country, standings, lineup, byYear, color, date, list, ord } from '../lib/data.mjs'; import { avatar, flag, logo } from '../lib/avatar.mjs'; import { progress } from '../lib/progress.mjs';
-import next from './news-2027-lineup.json'; import FROZEN from './news-frozen.json'; import { more, own } from './news-more.mjs'; import { once } from '../lib/prose.mjs';
+import next from './news-2027-lineup.json'; import FROZEN from './news-frozen.json'; import { more, own } from './news-more.mjs'; import { once } from '../lib/prose.mjs'; import { read, render } from '../lib/article.mjs';
 const a = (u, t) => `<a href="${u}">${t}</a>`; const d = (id, t) => a(driver[id].url, t ?? driver[id].name); const t = (id, x) => a(team[id].url, x ?? team[id].name); const c = (id, x) => a(circuit[id].url, x ?? circuit[id].name); const r = (y, gp, x) => a(`/races/${y}/${gp}/`, x);
-const n = (slug, x) => a(news.find((y) => y.slug === slug).url, x); const p = (...l) => l.map((x) => `<p>${x}</p>`).join(''); const h = (x) => `<h2>${x}</h2>`; const ul = (...l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const n = (slug, x) => a(first.find((y) => y.slug === slug).url, x); const p = (...l) => l.map((x) => `<p>${x}</p>`).join(''); const h = (x) => `<h2>${x}</h2>`; const ul = (...l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const table = (caption, head, rows) => `<div class="tw nt"><table><caption>${caption}</caption><thead><tr>${head.map((x, i) => `<th scope="col"${i ? '' : ' class="l"'}>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((q) => `<tr>${q.map((x, i) => (i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 const who = (id) => `<span class="nw">${avatar(driver[id], 32)}${d(id)}</span>`; const crew = (id) => `<span class="nw">${logo(team[id], 34)}${t(id)}</span>`; const land = (id, x) => `<span class="nw">${flag(code(circuit[id].country))}<span>${x}</span></span>`;
 const pts = (y, id) => standings.teams[y].find((x) => x[1] === id); const wins = (y, id) => byYear[y].filter((x) => x.res?.r[0][2] === id).length;
@@ -24,7 +24,7 @@ export const dates = [
 
 // `topic` is the subcategory in the address: the id of a driver, team or circuit, or a subject of lib/topics.mjs. `also` adds the article to more pages without listing them at the end of the text.
 // `big` is the number in the picture, `tone` the team that gives it the color.
-export const news = [
+export const first = [
   { topic: 'ferrari', slug: 'vasseur-resigns-as-team-principal', date: '2026-12-26', season: 2027, tone: 'ferrari', big: ['191', 'points behind Mercedes in 2026'], art: { teams: ['ferrari'] }, short: 'Ferrari after Vasseur', h1: 'Ferrari starts the winter without a team principal', title: 'Ferrari After Vasseur: What Happens Before the 2027 F1 Season',
     lede: 'Fred Vasseur resigned on December 14. Ferrari’s chief executive is in charge for now, and the team wants a successor before the first race.', desc: 'Fred Vasseur has resigned as Ferrari team principal. See who runs the team now, the four seasons in numbers and what comes next before the 2027 opener.',
     drivers: ['charles-leclerc', 'lewis-hamilton'], teams: ['ferrari'],
@@ -141,3 +141,8 @@ export const news = [
       + h('Two drivers, two seasons') + p('Russell won the opening race and led the championship after two rounds. From then on Antonelli was usually in front: in 17 of the 23 races the Italian was classified ahead, against six for Russell.', `The difference at the end was ${at('kimi-antonelli', 23) - at('george-russell', 23)} points. Even so, third place is the best championship result of Russell’s career.`)
       + h('A warning at the end') + p(`Eleven of the thirteen victories came in the first fifteen races. In the last eight there were ${W(L.slice(15))}, while ${d('max-verstappen')} won five, as we showed in ${n('verstappen-late-2026-surge', 'our analysis of that run')}.`, `Mercedes keeps both drivers for 2027. The engine rules change again, and a team that wins this often has more to lose than the others.`); } },
 ].map((x) => ({ ...x, own: own[x.slug] ?? [], url: `/news/${x.topic}/${x.slug}/`, body: () => { if (FROZEN[x.slug]) return FROZEN[x.slug]; const b = x.body(), m = more[x.slug]?.() ?? '', i = b.lastIndexOf('<h2>'); const tb = []; const all = (i < 0 ? b + m : b.slice(0, i) + m + b.slice(i)).replace(/<div class="tw.*?<\/table><\/div>/gs, (q) => `@@${tb.push(q) - 1}@@`); return once([all], { max: 20 })[0].replace(/@@(\d+)@@/g, (q, n) => tb[n]).replace(/<h2>[^<]*<\/h2>(?=<h2>|$)/g, ''); } }));
+
+// Markdown articles. In a table, a first cell with only the name of a driver or team gets the photo or the logo.
+const named = new Map([...Object.values(team).filter((x) => x.url).map((x) => [x.name, () => crew(x.id)]), ...Object.values(driver).filter((x) => x.url).map((x) => [x.name, () => who(x.id)])]); const badge = (x) => named.get(x)?.() ?? null;
+const daily = read().map(({ meta: m, body }) => ({ ...m, date: m.published, at: `${m.published}T${m.edition === 1 ? '09:40' : '21:40'}:00Z`, desc: m.description, own: m.own ?? [], url: `/news/${m.topic}/${m.slug}/`, body: () => render(body, badge) })).sort((x, y) => y.at.localeCompare(x.at));
+export const news = [...daily, ...first].sort((x, y) => y.date.localeCompare(x.date));

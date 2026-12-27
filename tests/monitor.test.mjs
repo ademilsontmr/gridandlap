@@ -1,10 +1,10 @@
 // The automatic updates: what the robot decides, what the build accepts and what the panel shows.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { run, slotOf, nextRun, ended, probe, CATS, RELEASE, calendar, MONTH_CAP } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js'; import { guard } from '../scripts/guard.mjs'; import { settle, chronicle } from '../scripts/finish.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { run, slotOf, nextRun, ended, probe, CATS, RELEASE, NEWS, calendar, MONTH_CAP } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js'; import { guard } from '../scripts/guard.mjs'; import { settle, chronicle } from '../scripts/finish.mjs';
 const T = (s) => Date.parse(s); const RACE = T('2027-03-14T15:00:00Z'); const CAL = calendar(2027); const SHA = 'a'.repeat(40);
-function world({ tag = 'v2', sha = SHA, next = [['Bahrain 2027', RACE]], built = '2027-03-10T00:00:00Z', hook = 200, down = false } = {}) {
+function world({ tag = 'v2', sha = SHA, next = [['Bahrain 2027', RACE]], built = '2027-03-10T00:00:00Z', hook = 200, down = false, post = 'a' } = {}) {
   const store = {}, calls = []; const w = { calls, tag, built, hook, store, writes: 0, kv: { get: async (k) => (store[k] ? JSON.parse(store[k]) : null), put: async (k, v) => { w.writes++; store[k] = v; } } };
-  w.fetcher = async (u, o = {}) => { calls.push(`${o.method ?? 'GET'} ${u.split('?')[0]}`); if (u.includes('status.json')) return down ? new Response('', { status: 500 }) : Response.json({ built: w.built, sources: { [RELEASE]: 'v2', [CAL]: SHA.slice(0, 12) }, next, review: [], cats: {}, pages: { changed: 3 } });
-    if (u === RELEASE) return new Response(null, { status: 302, headers: { location: `https://github.com/x/releases/tag/${w.tag}` } }); if (u === CAL) return new Response(`<id>tag:Grit::Commit/${sha}</id>`); if (u === 'https://hook') return new Response('', { status: w.hook }); return new Response('', { status: 404 }); };
+  w.fetcher = async (u, o = {}) => { calls.push(`${o.method ?? 'GET'} ${u.split('?')[0]}`); if (u.includes('status.json')) return down ? new Response('', { status: 500 }) : Response.json({ built: w.built, sources: { [RELEASE]: 'v2', [CAL]: SHA.slice(0, 12), [NEWS]: 'a' }, next, review: [], cats: {}, pages: { changed: 3 } });
+    if (u === RELEASE) return new Response(null, { status: 302, headers: { location: `https://github.com/x/releases/tag/${w.tag}` } }); if (u === NEWS) return Response.json({ slug: post }); if (u === CAL) return new Response(`<id>tag:Grit::Commit/${sha}</id>`); if (u === 'https://hook') return new Response('', { status: w.hook }); return new Response('', { status: 404 }); };
   w.go = (t, x = {}) => run({ kv: w.kv, site: 'https://s', data: 'https://d', hook: 'https://hook', t: T(t), fetcher: w.fetcher, ...x }); w.hooks = () => calls.filter((c) => c === 'POST https://hook').length; return w;
 }
 test('two cycles a day in Brasilia, and extra checks only after a race', () => {
@@ -17,6 +17,11 @@ test('an update is asked for once, only when a source changed', async () => {
   const w = world({ tag: 'v3' }); await w.go('2027-03-14T17:00:00Z'); assert.equal(w.hooks(), 0); await w.go('2027-03-14T18:10:00Z'); assert.equal(w.hooks(), 1); await w.go('2027-03-14T18:20:00Z'); assert.equal(w.hooks(), 1);
   w.built = '2027-03-14T18:12:00Z'; await w.go('2027-03-14T18:30:00Z'); const S = JSON.parse(w.store.state); assert.equal(S.pending, null); assert.equal(S.runs[0].result, 'ok'); assert.equal(S.runs[0].pages, 3);
   const c = world({ sha: 'b'.repeat(40) }); await c.go('2027-02-01T21:40:00Z'); assert.equal(c.hooks(), 1); assert.match(JSON.parse(c.store.state).runs[0].changed[0], /calendário de 2027/);
+});
+test('a new article is published by the next cycle, together with the data', async () => {
+  const w = world({ post: 'b' }); await w.go('2027-03-01T09:30:00Z'); assert.equal(w.hooks(), 0); await w.go('2027-03-01T09:40:00Z'); assert.equal(w.hooks(), 1); assert.deepEqual(JSON.parse(w.store.state).runs[0].changed, ['Artigos no GitHub']);
+  const S = { runs: [], builds: 0, month: '', pending: null }; const t = T('2027-03-05T12:00:00Z'); const h = (at) => ({ events: [{ t: at, new: true, why: 'Artigo novo', n: 1, pages: [['/news/a/b/', 'B']] }] }); const status = { built: '2027-03-05T09:40:00Z', next: [], cats: {}, sources: {} };
+  assert.match(panel({ S, status, history: h('2027-03-03T09:40:00Z'), t, ready: true }), /Nenhum artigo novo/); assert.doesNotMatch(panel({ S, status, history: h('2027-03-05T09:40:00Z'), t, ready: true }), /Nenhum artigo novo/); assert.match(panel({ S, status, history: h('2027-02-21T09:40:00Z'), t, ready: true }), /href="https:\/\/gridandlap.com\/news\/a\/b\/"/);
 });
 test('failures are recorded, repeated ones pause the race checks, and the month has a limit', async () => {
   const w = world({ tag: 'v3' }); await w.go('2027-03-14T18:10:00Z'); await w.go('2027-03-14T18:40:00Z'); assert.equal(JSON.parse(w.store.state).fails, 1); assert.equal(w.hooks(), 2); await w.go('2027-03-14T19:10:00Z'); assert.equal(w.hooks(), 2); await w.go('2027-03-14T21:40:00Z'); assert.equal(w.hooks(), 3);

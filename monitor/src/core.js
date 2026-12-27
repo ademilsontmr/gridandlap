@@ -1,15 +1,16 @@
 // Decision logic of the monitor, free of Cloudflare specifics so it can be tested anywhere.
-// Two sources: the latest F1DB release (results, standings, drivers, teams, circuits) and, before a season starts,
-// the change list of its calendar folder in the F1DB repository.
+// Three sources: the latest F1DB release (results, standings, drivers, teams, circuits) and, before a season starts,
+// the change list of its calendar folder in the F1DB repository, and the newest article in this repository.
 export const RELEASE = 'https://github.com/f1db/f1db/releases/latest'; export const calendar = (y) => `https://github.com/f1db/f1db/commits/main/src/data/seasons/${y}.atom`;
-const release = /\/releases\/latest/, cal = /\/seasons\/\d+\.atom/;
+export const NEWS = 'https://raw.githubusercontent.com/ademilsontmr/gridandlap/Principal/src/content/news/latest.json';
+const release = /\/releases\/latest/, cal = /\/seasons\/\d+\.atom/, posts = /\/content\/news\//;
 export const CATS = {
   results: { name: 'Resultados', src: [release] }, standings: { name: 'Classificação', src: [release] }, drivers: { name: 'Pilotos', src: [release] }, teams: { name: 'Equipes', src: [release] },
-  circuits: { name: 'Circuitos', src: [release] }, schedule: { name: 'Calendário', src: [release, cal] }, news: { name: 'Notícias', src: null },
+  circuits: { name: 'Circuitos', src: [release] }, schedule: { name: 'Calendário', src: [release, cal] }, news: { name: 'Notícias', src: [posts] },
 };
 export const covers = (c, u) => Boolean(CATS[c].src?.some((r) => r.test(u)));
-export const label = (u) => (release.test(u) ? 'F1DB, versão mais recente' : `F1DB, calendário de ${u.match(/(\d+)\.atom/)?.[1] ?? '?'}`);
-const MIN = 6e4, H = 60 * MIN; export const RACE_LENGTH = 3 * H, GIVE_UP = 36 * H, BUILD_TIMEOUT = 20 * MIN, RACE_GAP = 30 * MIN, MONTH_CAP = 60, KEEP = 60;
+export const label = (u) => (release.test(u) ? 'F1DB, versão mais recente' : posts.test(u) ? 'Artigos no GitHub' : `F1DB, calendário de ${u.match(/(\d+)\.atom/)?.[1] ?? '?'}`);
+const MIN = 6e4, H = 60 * MIN; export const RACE_LENGTH = 3 * H, GIVE_UP = 36 * H, BUILD_TIMEOUT = 20 * MIN, RACE_GAP = 30 * MIN, MONTH_CAP = 120, KEEP = 60;
 export const SLOTS = [6, 18]; // Brasilia hours of the full cycles, at minute 40
 export const brt = (t) => new Date(t - 3 * H); // Brazil has had no daylight saving since 2019
 export const slotOf = (t) => SLOTS.includes(brt(t).getUTCHours()) && Math.floor(brt(t).getUTCMinutes() / 10) === 4;
@@ -17,10 +18,10 @@ export const slotOf = (t) => SLOTS.includes(brt(t).getUTCHours()) && Math.floor(
 export const ended = (next, t) => (next ?? []).filter(([, k]) => t - k > RACE_LENGTH && t - k < GIVE_UP).map(([id]) => id);
 export function nextRun(t, next = []) { for (let x = Math.floor(t / (10 * MIN)) * 10 * MIN; ; x += 10 * MIN) if (x > t && (slotOf(x) || ended(next, x).length)) return x; }
 const UA = { 'user-agent': 'site-build' };
-/** The current version of a source: the release tag, or the newest change of the calendar. Null when the calendar does not exist. */
+/** The current version of a source: the release tag, the newest change of the calendar or the newest article. Null when the calendar does not exist. */
 export async function probe(u, fetcher = fetch) {
   if (release.test(u)) { const r = await fetcher(u, { method: 'HEAD', redirect: 'manual', headers: UA }); const tag = r.headers.get('location')?.match(/\/tag\/([^/?#]+)$/)?.[1]; if (!tag) throw new Error(`HTTP ${r.status}, sem versão`); return tag; }
-  const r = await fetcher(u, { headers: UA }); if (r.status === 404) return null; if (!r.ok) throw new Error(`HTTP ${r.status}`); const id = (await r.text()).match(/Commit\/([0-9a-f]{40})/)?.[1]; if (!id) throw new Error('lista de mudanças vazia'); return id.slice(0, 12);
+  const r = await fetcher(u, { headers: UA }); if (r.status === 404) return null; if (!r.ok) throw new Error(`HTTP ${r.status}`); if (posts.test(u)) return (await r.json()).slug ?? null; const id = (await r.text()).match(/Commit\/([0-9a-f]{40})/)?.[1]; if (!id) throw new Error('lista de mudanças vazia'); return id.slice(0, 12);
 }
 export async function check({ status, only, race, fetcher }) {
   const urls = Object.keys(status.sources).filter((u) => (race ? release.test(u) : only ? covers(only, u) : true)); const errors = [], changed = [];

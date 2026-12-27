@@ -29,15 +29,14 @@ const table = (head, rows, empty) =>
 const button = (cat, text, { force, off, label } = {}) =>
   `<form method="post" action="/run"><input type="hidden" name="cat" value="${cat}">${force ? '<input type="hidden" name="force" value="1">' : ''}<button${off ? ' disabled' : ''}${label ? ` aria-label="${label}"` : ''}>${text}</button></form>`;
 
-/** Pages created or updated in the last 7 days, by day, with the reason. Events come from /data/history.json (scripts/finish.mjs). */
+/** Pages created or updated in the last 14 days, by day, with the reason. Events come from /data/history.json (scripts/finish.mjs). */
 function pagesSection({ events, historyError, site, repo, now }) {
-  const intro = '<h2 id="paginas">Páginas dos últimos 7 dias</h2>';
+  const intro = '<h2 id="paginas">Páginas dos últimos 14 dias</h2>';
   if (historyError) return `${intro}<p class="msg">Não consegui ler o histórico de páginas: ${e(historyError)}</p>`;
   if (!events) return `${intro}<p class="box empty">O histórico aparece depois da próxima publicação do site.</p>`;
   const total = (list, isNew) => list.filter((x) => x.new === isNew).reduce((s, x) => s + x.n, 0);
   const keyed = events.map((x) => ({ ...x, key: date(x.t) }));
-  const days = Array.from({ length: 8 }, (_, i) => now - (7 - i) * DAY).map((t) => ({ t, key: date(t), events: keyed.filter((x) => x.key === date(t)) }));
-  if (!days[0].events.length) days.shift();
+  const days = Array.from({ length: 14 }, (_, i) => now - (13 - i) * DAY).map((t) => ({ t, key: date(t), events: keyed.filter((x) => x.key === date(t)) }));
   const most = Math.max(1, ...days.map((d) => total(d.events, true) + total(d.events, false)));
   const chart = days
     .map(({ t, key, events: list }) => {
@@ -72,7 +71,7 @@ function pagesSection({ events, historyError, site, repo, now }) {
     .join('');
   return `${intro}<p class="sub">${plural(total(events, true), 'página nova', 'páginas novas')} e ${plural(total(events, false), 'atualização', 'atualizações')}. Uma página pode mudar mais de uma vez.</p>
 <div class="box"><p class="legend"><i class="new"></i>Novas <i class="upd"></i>Atualizadas</p><div class="chart">${chart}</div></div>
-${events.length ? `<fieldset class="filter"><legend>Mostrar</legend><label><input type="radio" name="f" id="f-all" checked>Todas</label><label><input type="radio" name="f" id="f-new">Novas</label><label><input type="radio" name="f" id="f-upd">Atualizadas</label></fieldset>${list}` : '<p class="box empty">Nenhuma página criada ou atualizada nos últimos 7 dias.</p>'}`;
+${events.length ? `<fieldset class="filter"><legend>Mostrar</legend><label><input type="radio" name="f" id="f-all" checked>Todas</label><label><input type="radio" name="f" id="f-new">Novas</label><label><input type="radio" name="f" id="f-upd">Atualizadas</label></fieldset>${list}` : '<p class="box empty">Nenhuma página criada ou atualizada nos últimos 14 dias.</p>'}`;
 }
 
 const CSS = `
@@ -86,14 +85,14 @@ h2{font-size:1.2rem;margin:2.4rem 0 .6rem;scroll-margin-top:1rem}.sub{margin:-.3
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px}.empty{margin:0;padding:1rem;color:var(--soft)}
 .state{margin:1.4rem 0 0;padding:.9rem 1.1rem;border-radius:12px;background:var(--green-bg);color:var(--green);font-weight:600}.state.bad,.msg{background:var(--red-bg);color:var(--red)}.state ul{margin:.3rem 0 0;padding-left:1.2rem;font-weight:400}.msg{margin:0;padding:.9rem 1.1rem;border-radius:12px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:1rem}.kpis div{padding:1rem 1.1rem}.kpis div+div{border-left:1px solid var(--line)}.kpis span,.kpis small{display:block;color:var(--soft);font-size:.88rem}.kpis b{display:block;font-size:1.35rem;line-height:1.4;font-variant-numeric:tabular-nums}.bad b{color:var(--red)}
-.chart{display:flex;gap:.3rem;padding:.9rem .6rem;justify-content:space-around}.chart>*{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;color:inherit;text-decoration:none;border-radius:8px;padding:.3rem 0;line-height:1.3;font-variant-numeric:tabular-nums}.chart a:hover{background:var(--bg)}.bars{display:flex;flex-direction:column;width:min(2.6rem,70%);gap:2px;margin:.2rem 0 .4rem;min-height:2px;background:var(--line)}.bars:has(i){background:none}.bars i{display:block;border-radius:3px}i.new{background:var(--green)}i.upd{background:var(--blue)}.legend{margin:0;padding:.8rem 1.1rem 0;color:var(--soft);font-size:.88rem}.legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.35rem}.legend i+i,.legend .upd{margin-left:.9rem}
+.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:.3rem;padding:.9rem .6rem}.chart>*{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;color:inherit;text-decoration:none;border-radius:8px;padding:.3rem 0;line-height:1.3;font-variant-numeric:tabular-nums}.chart a:hover{background:var(--bg)}.bars{display:flex;flex-direction:column;width:min(2.6rem,70%);gap:2px;margin:.2rem 0 .4rem;min-height:2px;background:var(--line)}.bars:has(i){background:none}.bars i{display:block;border-radius:3px}i.new{background:var(--green)}i.upd{background:var(--blue)}.legend{margin:0;padding:.8rem 1.1rem 0;color:var(--soft);font-size:.88rem}.legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.35rem}.legend i+i,.legend .upd{margin-left:.9rem}
 .filter{display:flex;gap:.5rem;flex-wrap:wrap;border:0;padding:0;margin:1rem 0 .8rem;align-items:center}.filter legend{float:left;margin-right:.3rem;color:var(--soft)}.filter label{display:inline-flex;gap:.4rem;align-items:center;padding:.4rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}.filter label:has(:checked){border-color:var(--blue);background:var(--blue-bg)}.filter input{margin:0;accent-color:var(--blue)}
 main:has(#f-new:checked) .is-upd,main:has(#f-upd:checked) .is-new,main:has(#f-new:checked) section:not(:has(.is-new)),main:has(#f-upd:checked) section:not(:has(.is-upd)),main:has(#f-new:checked) .day:not(:has(.is-new)),main:has(#f-upd:checked) .day:not(:has(.is-upd)){display:none}
 .day{margin-bottom:.7rem;scroll-margin-top:1rem}summary{cursor:pointer}.day>summary{padding:.85rem 1.1rem}.day>summary b{margin-right:.7rem}.day>summary b::first-letter{text-transform:uppercase}.day>summary span{color:var(--soft)}.commit{margin:0;padding:.6rem 1.1rem;background:var(--bg);border-top:1px solid var(--line);font-size:.92rem;color:var(--soft)}.commit b{color:var(--ink)}
 ul{overflow-wrap:anywhere}.evs{list-style:none;margin:0;padding:0}.ev{display:grid;grid-template-columns:6.4rem minmax(0,1fr) minmax(0,1.1fr);gap:.4rem 1rem;padding:.75rem 1.1rem;border-top:1px solid var(--line);align-items:start}.tag{justify-self:start;padding:.1rem .55rem;border-radius:6px;font-size:.82rem;font-weight:600}.tag{background:var(--bg);color:var(--soft)}.tag.red{background:var(--red-bg);color:var(--red)}h3{font-size:1.05rem;margin:1.6rem 0 .5rem}.tag.new{background:var(--green-bg);color:var(--green)}.tag.upd{background:var(--blue-bg);color:var(--blue)}.why small,.pages small{display:block}.why small{display:none}.pages ul{list-style:none;margin:0;padding:0}.pages li+li,.pages details ul{margin-top:.5rem}.pages summary{color:var(--blue)}.pages details ul{max-height:22rem;overflow:auto}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:left;padding:.65rem 1.1rem;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--soft);font-size:.85rem;font-weight:600}
 .fold{margin-top:.8rem}.fold>summary{padding:.85rem 1.1rem;font-weight:600}.fold .box{border:0;border-top:1px solid var(--line);border-radius:0}.fold .empty{border-top:1px solid var(--line)}footer{padding:2rem 0;color:var(--soft);font-size:.9rem}
-@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpis div{padding:.8rem .9rem}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:1px solid var(--line)}.kpis b{font-size:1.15rem}.ev{grid-template-columns:1fr}.why small{display:block}nav a{flex:1;text-align:center}nav{width:100%}
+@media(max-width:700px){.chart{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:.8rem}.kpis{grid-template-columns:1fr 1fr}.kpis div{padding:.8rem .9rem}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:1px solid var(--line)}.kpis b{font-size:1.15rem}.ev{grid-template-columns:1fr}.why small{display:block}nav a{flex:1;text-align:center}nav{width:100%}
 thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tbody,tr,td{display:block}tr{padding:.7rem 1rem;border-top:1px solid var(--line)}tbody tr:first-child{border:0}td{border:0;padding:.12rem 0;display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.6rem;overflow-wrap:anywhere}td::before{content:attr(data-label);color:var(--soft);font-size:.85rem}}
 form{margin:0}button{min-height:40px;padding:.4rem .9rem;border:1px solid var(--blue);border-radius:8px;background:var(--card);color:var(--blue);font:600 .9rem system-ui,sans-serif;cursor:pointer}button:hover{background:var(--blue-bg)}button:disabled{opacity:.5;cursor:default}nav button{min-height:0;padding:.55rem 1rem;font-size:1rem;line-height:1.5;background:#fff;color:#0c3b2e;border-color:#fff}nav button:hover{background:#e0efe7}nav form+a{background:none!important;color:#fff!important;border-color:#6d9384!important}.info{margin:1.4rem 0 0;padding:.9rem 1.1rem;border-radius:12px;background:var(--blue-bg);color:var(--blue)}.more{color:var(--soft);font-size:.9rem}
 @media(max-width:400px){.chart{gap:.1rem;padding:.9rem .2rem}.chart small{font-size:.72rem}.chart b{font-size:.8rem}}@media(max-width:700px){nav form{flex:1}nav button{width:100%}td:empty{display:none}}`;
@@ -103,12 +102,14 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
   const review = status?.review ?? [], changes = status?.changes ?? [];
   const builds = S.month === brt(now).toISOString().slice(0, 7) ? S.builds : 0; // the counter restarts at the first check of each month
   const next = nextRun(now, status?.next);
-  const events = history?.events.filter((x) => now - Date.parse(x.t) <= 7 * DAY);
+  const events = history?.events.filter((x) => now - Date.parse(x.t) <= 14 * DAY);
   const pages = (isNew) => (events ?? []).filter((x) => x.new === isNew).reduce((s, x) => s + x.n, 0);
   const outcome = runs.find((r) => r.result && r.result !== 'publicando');
   const cycle = runs.find((r) => r.kind === 'ciclo');
   const errs = runs.flatMap((r) => r.errors.map((x) => [when(r.t), e(x)])).slice(0, 25);
   const hours = () => SLOTS.map((h) => `${String(h).padStart(2, '0')}:40`).join(', ');
+  // An article counts from the page itself, so a day in which the writer delivered nothing also shows. Two a day: 12 h apart.
+  const article = Math.max(0, ...(history?.events ?? []).filter((x) => x.new && x.pages.some(([p]) => /^\/news\/(?!page\/)[^/]+\/[^/]+\/$/.test(p))).map((x) => Date.parse(x.t)));
   const alerts = [
     error && `Não consegui ler o site: ${e(error)}`,
     !ready && 'A publicação automática não está ligada: falta o segredo DEPLOY_HOOK_URL.',
@@ -117,6 +118,7 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
     outcome?.result === 'falhou' && `A atualização pedida em ${when(outcome.t)} não chegou ao site. Veja o erro no Cloudflare Pages.`,
     last?.errors.length > 0 && `A última verificação teve ${plural(last.errors.length, 'erro', 'erros')}: ${e(last.errors.join('; '))}`,
     builds >= MONTH_CAP && 'O robô chegou ao limite de publicações do mês.',
+    article > 0 && now - article > 26 * H && `Nenhum artigo novo desde ${when(article)}. ${link('https://claude.ai/code/routines', 'Ver a rotina')}`,
     N?.error && `O último aviso ao IndexNow falhou, em ${when(N.t)}: ${e(N.error)}. Tento de novo em 20 minutos.`,
     review.length > 0 && `<a href="#revisar">${plural(review.length, 'dado precisa', 'dados precisam')} da sua revisão</a>`,
   ].filter(Boolean);
@@ -134,12 +136,12 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
 <body><header><div class="in"><div><h1>Grid &amp; Lap Control Center</h1><p>Horários de Brasília</p></div><nav>${button('results', 'Atualizar agora', { force: true, off })}${link(site, 'Abrir o site')}</nav></div></header><main>
 ${msg ? `<p class="info" role="status">${e(msg)}</p>` : ''}${off ? `<p class="info">Uma atualização está em andamento desde ${when(S.pending)}.</p>` : ''}
 <div class="state${alerts.length ? ' bad' : ''}" role="status">${alerts.length ? `Precisa de atenção<ul>${alerts.map((a) => `<li>${a}</li>`).join('')}</ul>` : 'Tudo em dia. Nada precisa da sua revisão.'}</div>
-<div class="box kpis">${kpi('Última verificação', last ? relative(last.t, now) : 'Nunca', last ? `${when(last.t)}, ${e(last.action.toLowerCase())}` : 'Ainda não rodou')}${kpi('Próxima verificação', relative(next, now), `${when(next)}; ciclo diário ou fim de corrida`)}${kpi('Mudanças em páginas, 7 dias', events ? n(pages(true) + pages(false)) : '–', events ? `${plural(pages(true), 'nova', 'novas')}, ${plural(pages(false), 'atualização', 'atualizações')}` : 'Sem histórico ainda')}${kpi('Para revisar', status ? review.length : '–', `Site atualizado em ${when(status && Date.parse(status.built))}`, review.length)}</div>
+<div class="box kpis">${kpi('Última verificação', last ? relative(last.t, now) : 'Nunca', last ? `${when(last.t)}, ${e(last.action.toLowerCase())}` : 'Ainda não rodou')}${kpi('Próxima verificação', relative(next, now), `${when(next)}; ciclo diário ou fim de corrida`)}${kpi('Mudanças em páginas, 14 dias', events ? n(pages(true) + pages(false)) : '–', events ? `${plural(pages(true), 'nova', 'novas')}, ${plural(pages(false), 'atualização', 'atualizações')}` : 'Sem histórico ainda')}${kpi('Para revisar', status ? review.length : '–', `Site atualizado em ${when(status && Date.parse(status.built))}`, review.length)}</div>
 ${review.length ? `<h2 id="revisar">Para revisar</h2>${table(['Mudanças fora do comum, para você conferir'], review.map((x) => [e(x.text)]))}` : ''}
 ${pagesSection({ events, historyError, site, repo, now })}
 <h2>Robô de dados</h2><p class="sub">Alterados mostra o que mudou na última publicação. Qualquer publicação renova todas as categorias.</p>${table(
     ['Categoria', 'Horários', 'Conferidos', 'Alterados', 'Ação'],
-    Object.entries(CATS).map(([k, c]) => [`<b>${c.name}</b>`, c.src ? hours(k) : 'Entram quando um artigo é enviado ao GitHub', n(status?.cats[k]?.[0]), n(status?.cats[k]?.[1]), c.src ? button(k, 'Verificar agora', { off, label: `Verificar agora: ${c.name}` }) : '']),
+    Object.entries(CATS).map(([k, c]) => [`<b>${c.name}</b>`, hours(k), n(status?.cats[k]?.[0]), n(status?.cats[k]?.[1]), button(k, 'Verificar agora', { off, label: `Verificar agora: ${c.name}` })]),
   )}
 <h3 id="fontes">Fontes</h3><p class="sub">Situação no último ciclo diário${cycle ? `, em ${when(cycle.t)}` : ''}.</p>${table(
     ['Fonte', 'Categorias', 'Situação'],

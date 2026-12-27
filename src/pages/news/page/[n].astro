@@ -1,0 +1,8 @@
+---
+import Base from '../../../layouts/Base.astro'; import NewsCards from '../../../components/NewsCards.astro'; import NewsTopics from '../../../components/NewsTopics.astro'; import NewsPager from '../../../components/NewsPager.astro'; import { pages } from '../../../lib/news-pages.mjs'; import { items } from '../../../lib/schema.mjs'; import { date } from '../../../lib/data.mjs';
+export const getStaticPaths = () => pages.map((x) => ({ params: { n: String(x.n) }, props: { x } })); const { x } = Astro.props; const h1 = `F1 news archive, page ${x.n}`;
+---
+<Base title={`F1 News Archive: Page ${x.n}`} description={`Page ${x.n} of our Formula 1 news and analysis, with ${x.l.length} articles published between ${date(x.l.at(-1).date)} and ${date(x.l[0].date)}.`} h1={h1} lede={`Articles from ${date(x.l.at(-1).date)} to ${date(x.l[0].date)}.`} crumbs={[['News', '/news/'], [`Page ${x.n}`, x.url]]} kind="CollectionPage" schema={[items(h1, x.l.map((y) => [y.h1, y.url]))]} modified={x.l[0].date}>
+<section style="padding:.4rem 0 0"><div class="wrap"><NewsTopics /></div></section>
+<section><div class="wrap"><h2 class="vh">Articles</h2><NewsCards l={x.l} k="p" /><div style="margin-top:1.6rem"><NewsPager now={x.n} /></div></div></section>
+</Base>

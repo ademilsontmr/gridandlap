@@ -9,16 +9,16 @@ export function settle(html, now, prev, data) {
   const hash = createHash('sha256').update(content(html)).digest('base64url').slice(0, 12); const changed = !prev || prev[0] !== hash; const at = changed ? now : prev[1]; const own = html.match(STAMP)?.[1];
   return { html: own === data && prev ? html.replace(STAMP, `"dateModified":"${at.slice(0, 10)}"`) : html, entry: [hash, at], changed };
 }
-const WEEK = 8 * 864e5, LIST = 40; // one day more than the panel shows; long lists keep their total and the first 40 pages
+const KEPT = 15 * 864e5, LIST = 40; // one day more than the panel shows; long lists keep their total and the first 40 pages
 const event = (t, isNew, why, paths, titles, more = {}) => ({ t, new: isNew, why, n: paths.length, pages: paths.slice(0, LIST).map((p) => [p, titles[p] ?? p]), ...more });
 export function reason(cats = {}) { const N = { results: 'resultados', standings: 'classificação', schedule: 'calendário', drivers: 'pilotos', teams: 'equipes', circuits: 'circuitos' }; const l = Object.entries(N).filter(([k]) => cats[k]?.[1]).map(([k, x]) => `${x} (${cats[k][1]})`); return l.length ? `Dados novos: ${l.join(', ')}` : null; }
 export function chronicle({ prev, old, changed, titles, now, cats, sha = null, note = null }) {
   const events = prev?.events ? [...prev.events] : []; const list = changed.filter((p) => p !== '/404.html');
   if (!old) return { t: now, sha, events: [event(now, true, 'Primeira publicação do site', list, titles, { by: 'person', note, sha })] };
   const person = Boolean(sha && prev?.sha && sha !== prev.sha); const who = !sha || !prev?.sha ? {} : person ? { by: 'person', note, sha } : { by: 'robot' }; const data = reason(cats); const why = person ? `Mudança no site${data ? `. ${data}` : ''}` : data ?? 'Conteúdo recalculado';
-  const fresh = list.filter((p) => !old[p]), upd = list.filter((p) => old[p]); const posts = fresh.filter((p) => /^\/news\/[^/]+\/[^/]+\/$/.test(p)), rest = fresh.filter((p) => !posts.includes(p));
+  const fresh = list.filter((p) => !old[p]), upd = list.filter((p) => old[p]); const posts = fresh.filter((p) => /^\/news\/(?!page\/)[^/]+\/[^/]+\/$/.test(p)), rest = fresh.filter((p) => !posts.includes(p));
   if (posts.length) events.push(event(now, true, 'Artigo novo', posts, titles, who)); if (rest.length) events.push(event(now, true, person ? why : 'Página criada nesta publicação', rest, titles, who)); if (upd.length) events.push(event(now, false, why, upd, titles, who));
-  return { t: now, sha: sha ?? prev?.sha ?? null, events: events.filter((x) => Date.parse(now) - Date.parse(x.t) <= WEEK).sort((a, b) => b.t.localeCompare(a.t)) };
+  return { t: now, sha: sha ?? prev?.sha ?? null, events: events.filter((x) => Date.parse(now) - Date.parse(x.t) <= KEPT).sort((a, b) => b.t.localeCompare(a.t)) };
 }
 async function main() {
   const D = new URL('../dist/', import.meta.url); const json = async (n) => JSON.parse(await readFile(new URL(`data/${n}`, D), 'utf8')); const status = await json('status.json'); const now = status.built; const data = JSON.parse(await readFile(new URL('../src/data/generated/meta.json', import.meta.url), 'utf8')).updated.slice(0, 10);

@@ -1,6 +1,6 @@
 // One share image per page. Drivers, teams, circuits, races, seasons, duels and news come from the data, so a new one gets its image by itself.
 // A new page directly in src/pages also gets one, with its name. Give it a better design in PAGES.
-import { drivers, driver, teams, team, circuits, circuit, races, byYear, done, upcoming, winners, names, seasonList, standings, meta, country, demonym, code, date, metres, fmt, plural, ord, color, colorOf, years } from '../lib/data.mjs'; import { track as geometry } from '../lib/track.mjs'; import { duels } from '../lib/duels.mjs'; import { records } from '../lib/records.mjs'; import { news } from '../data/news.mjs'; import { topics, topic } from '../lib/topics.mjs';
+import { drivers, driver, teams, team, circuits, circuit, races, byYear, done, upcoming, winners, names, seasonList, standings, meta, country, demonym, code, date, metres, fmt, plural, ord, color, colorOf, years } from '../lib/data.mjs'; import { track as geometry } from '../lib/track.mjs'; import { duels } from '../lib/duels.mjs'; import { records } from '../lib/records.mjs'; import { news } from '../data/news.mjs'; import { topics, topic } from '../lib/topics.mjs'; import { pages } from '../lib/news-pages.mjs';
 import { card, text, block, fit, stats, photo, plate, flag, track, mark } from './draw.mjs';
 const X = 60, H = [92, 84, 76, 68, 60, 54, 48, 42]; const NEUTRAL = '#8a9a92'; const tone = (c) => (c && c !== NEUTRAL ? c : null); const kick = (s) => text(s, X + 2, 190, 'bold', 30, '#ffffffe0'); const now = (c) => geometry(c.now.id, c.dir); const S = meta.season;
 const land = (id) => (/^(United|Netherlands)/.test(country(id)) ? 'the ' : '') + country(id);
@@ -50,6 +50,6 @@ const PAGES = {
   '/404/': async () => page('Page not found', 'Off the track', 'Back to the start line', track(now(circuit.suzuka), 720, 105, 410, 390)),
 };
 const all = new Map(Object.entries(PAGES)); const add = (l, f, url = (x) => x.url) => l.forEach((x) => all.set(url(x), () => f(x)));
-add(drivers.filter((d) => d.url), ofDriver); add(teams.filter((t) => t.url), ofTeam); add(circuits.filter((c) => c.url), ofCircuit); add(races, ofRace); add(seasonList, ofSeason, (y) => `/seasons/${y}/`); add(duels, ofDuel); add(news, ofNews); add(topics, ofTopic);
+add(drivers.filter((d) => d.url), ofDriver); add(teams.filter((t) => t.url), ofTeam); add(circuits.filter((c) => c.url), ofCircuit); add(races, ofRace); add(seasonList, ofSeason, (y) => `/seasons/${y}/`); add(duels, ofDuel); add(news, ofNews); add(topics, ofTopic); add(pages, async (x) => page('News archive', `F1 news, page ${x.n}`, `${x.l.length} articles`, await rowsOfNews(x.l)));
 for (const f of Object.keys(import.meta.glob('../pages/**/*.astro'))) { const p = f.replace('../pages', '').replace(/(index)?\.astro$/, '').replace(/\/?$/, '/'); if (!p.includes('[') && !all.has(p)) { const t = p.split('/').filter(Boolean).at(-1).replace(/-/g, ' '); all.set(p, async () => page('Formula 1 guide', t[0].toUpperCase() + t.slice(1), '', mark(770, 180, 340))); } }
 export const cards = all;
