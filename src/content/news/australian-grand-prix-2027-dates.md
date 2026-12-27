@@ -73,13 +73,13 @@ Off the track, the pit and paddock buildings are being rebuilt. The first phase 
 
 No, not according to the organizers. The 2027 calendar begins in Bahrain and Saudi Arabia, and the conflict in the Middle East has raised questions about those races. Some suggested that Australia could move into March and take over the first slot.
 
-Travis Auld, chief executive of the Australian Grand Prix Corporation, ruled that out in September. He said the April 1-4 date is locked in and would be difficult to move, partly because of the construction timetable. The April slot also matches local school holidays.
+Travis Auld, chief executive of the Australian Grand Prix Corporation, ruled that out in September. Auld said the April 1-4 date is locked in and would be difficult to move, partly because of the construction timetable. The April slot also matches local school holidays.
 
 The change is a break with habit. Melbourne hosted the first round in 24 of its 29 Grands Prix up to 2026.
 
 ## Who has won at Albert Park?
 
-George Russell is the latest winner. He started from the front of the grid in 2026 and beat Mercedes teammate Kimi Antonelli by 2.974 seconds, as the [2026 race result](/races/2026/australia/) shows.
+George Russell is the latest winner. The Mercedes driver started from the front of the grid in 2026 and beat teammate Kimi Antonelli by 2.974 seconds, as the [2026 race result](/races/2026/australia/) shows.
 
 Table: The last five winners in Melbourne
 

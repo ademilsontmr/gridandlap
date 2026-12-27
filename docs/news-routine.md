@@ -42,7 +42,7 @@ The owner's rules: more than 600 words of useful text, invent nothing, no paddin
 - 4 to 8 internal links in a natural place in the text, spread over different sections of the site (drivers, teams, circuits, races, seasons, schedule, standings, records, compare, calculator, news), each page once, at least one earlier article. The words of a link say where it goes. Links to pages that help with that sentence, never a list of links.
 - `big` and `art` make the picture of the article and its share image, which must be unique: choose the most telling number of the article, which must also be in the text, and the driver, team or circuit it is about.
 - Say from when the numbers are, for example after the last race of 2026. Do not call a season finished, or someone champion, while races remain unless the title is decided.
-- Use they or the name for a person when a pronoun is not confirmed by a source.
+- Never use he, she, his or her for a person. Repeat the name, or write the driver, the winner, the champion.
 - Do not write about how the text was produced, do not mention artificial intelligence, and do not claim that a person wrote or reviewed it.
 
 ## 5. Check
