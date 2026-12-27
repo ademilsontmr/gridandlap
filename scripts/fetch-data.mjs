@@ -1,29 +1,31 @@
 // Downloads the latest F1DB release and turns it into the small JSON files the site reads.
 // Usage: npm run data            (latest release)
 //        F1DB_DIR=/path npm run data   (use an extracted f1db-json-splitted folder)
+// The GitHub API is not used: shared build machines often reach its hourly limit.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path'; import { tmpdir } from 'node:os'; import { RELEASE, calendar, probe } from '../monitor/src/core.js'; import { live, ledger, guard } from './guard.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CACHE = join(ROOT, '.cache'); const OUT = join(ROOT, 'src/data/generated');
 const REPO = 'f1db/f1db'; const RAW = `https://raw.githubusercontent.com/${REPO}/main/src`;
-const headers = { 'User-Agent': 'f1-site-build', ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) };
+const headers = { 'User-Agent': 'site-build' };
 const get = async (u, optional = false) => {
-  const r = await fetch(u, { headers, signal: AbortSignal.timeout(60000) });
+  let r; for (let i = 1; ; i++) { try { r = await fetch(u, { headers, signal: AbortSignal.timeout(60000) }); if (r.status < 500 && r.status !== 429) break; } catch (e) { if (i === 3) throw e; } if (i === 3) break; await new Promise((k) => setTimeout(k, i * 3000)); }
   if (r.status === 404 && optional) return null;
   if (!r.ok) throw new Error(`${r.status} ${u}`);
   return r;
 };
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
 
-const rel = await (await get(`https://api.github.com/repos/${REPO}/releases/latest`)).json();
+const tag = await probe(RELEASE); const feed = await (await get(`https://github.com/${REPO}/releases.atom`)).text();
+const rel = { tag_name: tag, published_at: feed.split('<entry>').find((x) => x.includes(`/${tag}</id>`))?.match(/<updated>(.*?)</)?.[1] }; if (!rel.published_at) throw new Error(`No date for release ${tag}`);
 let dir = process.env.F1DB_DIR;
 if (!dir) {
   const base = join(CACHE, rel.tag_name); dir = join(base, 'package/data');
   if (!existsSync(dir)) {
-    const url = (n) => { const a = rel.assets.find((x) => x.name === n); if (!a) throw new Error(`${n} is not in release ${rel.tag_name}`); return a.browser_download_url; };
+    const url = (n) => `https://github.com/${REPO}/releases/download/${tag}/${n}`;
     const FILE = 'f1db-json-splitted.tgz';
     const [bytes, sums] = await Promise.all([get(url(FILE)).then((r) => r.arrayBuffer()), get(url('checksums_sha256.txt')).then((r) => r.text())]);
     const buf = Buffer.from(bytes); const sha = createHash('sha256').update(buf).digest('hex');
@@ -44,10 +46,12 @@ if (races.length < 1172 || results.length < 27000 || drivers.length < 900) throw
 const yml = (t) => Object.fromEntries(t.split('\n').map((l) => l.match(/^(\w+): *(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].replace(/^(['"])(.*)\1$/, '$2')]));
 const next = []; let nextLineup = null;
 if (!races.some((r) => r.year === season + 1)) {
-  const list = await get(`https://api.github.com/repos/${REPO}/contents/src/data/seasons/${season + 1}/races`, true);
-  if (list) next.push(...await Promise.all((await list.json()).map(async ({ name }) => yml(await (await get(`${RAW}/data/seasons/${season + 1}/races/${name}/race.yml`)).text()))));
-  const grid = next.length && await get(`${RAW}/data/seasons/${season + 1}/entrants.yml`, true);
-  if (grid) for (const e of (await grid.text()).split(/^- entrantId:/m).slice(1)) { const t = e.match(/constructorId: (\S+)/)?.[1]; const l = e.split('- driverId:').slice(1).filter((d) => !/testDriver: *true/.test(d)).map((d) => d.trim().split(/\s/)[0]); if (t && l.length) (nextLineup ??= {})[t] = l; }
+  // Only that folder of the repository is downloaded.
+  const at = join(tmpdir(), `f1db-${process.pid}`); const git = (...a) => execFileSync('git', a, { cwd: at, stdio: ['ignore', 'pipe', 'inherit'] }); const Y = join(at, `src/data/seasons/${season + 1}`);
+  mkdirSync(at, { recursive: true }); git('clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', `https://github.com/${REPO}.git`, '.'); git('sparse-checkout', 'set', `src/data/seasons/${season + 1}`);
+  if (existsSync(join(Y, 'races'))) for (const name of readdirSync(join(Y, 'races')).sort()) next.push(yml(readFileSync(join(Y, 'races', name, 'race.yml'), 'utf8')));
+  const grid = next.length && existsSync(join(Y, 'entrants.yml')) && readFileSync(join(Y, 'entrants.yml'), 'utf8'); rmSync(at, { recursive: true, force: true });
+  if (grid) for (const e of grid.split(/^- entrantId:/m).slice(1)) { const t = e.match(/constructorId: (\S+)/)?.[1]; const l = e.split('- driverId:').slice(1).filter((d) => !/testDriver: *true/.test(d)).map((d) => d.trim().split(/\s/)[0]); if (t && l.length) (nextLineup ??= {})[t] = l; }
 }
 
 const sessions = (r) => [['Practice 1', 'freePractice1'], ['Practice 2', 'freePractice2'], ['Practice 3', 'freePractice3'], ['Sprint qualifying', 'sprintQualifying'], ['Sprint', 'sprintRace'], ['Qualifying', 'qualifying']].filter(([, k]) => r[`${k}Date`]).map(([n, k]) => [n, r[`${k}Date`], r[`${k}Time`] || null]).sort((a, b) => `${a[1]}${a[2]}`.localeCompare(`${b[1]}${b[2]}`));
@@ -93,3 +97,10 @@ const used = new Set([...drivers.map((d) => d.nationalityCountryId), ...teams.ma
 save('countries', Object.fromEntries(read('countries').filter((c) => used.has(c.id) || drivers.some((d) => d.totalRaceEntries && d.countryOfBirthCountryId === c.id)).map((c) => [c.id, [c.name, c.demonym, c.alpha2Code]])));
 save('gps', Object.fromEntries(read('grands-prix').map((g) => [g.id, [g.name, g.fullName, g.totalRacesHeld]])));
 save('meta', { season, next: next.length ? season + 1 : null, release: rel.tag_name, updated: rel.published_at });
+
+// What changed since the version that is online, for the Control Center. A suspicious drop stops the build and the site stays as it is.
+const kept = (n) => JSON.parse(readFileSync(join(OUT, `${n}.json`), 'utf8')); const now = ledger(Object.fromEntries(['races', 'results', 'standings', 'drivers', 'teams', 'circuits', 'gps', 'meta'].map((n) => [n, kept(n)])));
+const [before, was] = await Promise.all([live('ledger.json'), live('status.json')]); const built = new Date().toISOString(); const g = guard(now, before, was?.review, built);
+const sources = { [RELEASE]: tag }; if (next.length) sources[calendar(season + 1)] = await probe(calendar(season + 1));
+const data = join(ROOT, 'public/data'); mkdirSync(data, { recursive: true }); writeFileSync(join(data, 'ledger.json'), JSON.stringify(now)); writeFileSync(join(data, 'status.json'), JSON.stringify({ built, sources, next: now.next, cats: g.cats, changes: g.changes.slice(0, 200), review: g.review }));
+console.log(`Status: ${g.changes.length} changes, ${g.review.length} to review`);

@@ -1,0 +1,65 @@
+# Automatic updates
+
+```
+Cron (10 min) -> monitor Worker -> did the source change? -> deploy hook -> Pages build -> checks -> site
+                      |                                                          |
+                  KV: 1 key (last 60 runs)                  reads what the live site already shows
+```
+
+No D1, no R2, no AI and no paid API. Visitors only ever receive static files.
+
+## Where data lives
+
+| Data | Place | Kept |
+| --- | --- | --- |
+| Results, standings, drivers, teams, circuits | `src/data/generated/`, rebuilt from F1DB by each build | The copy in git is only the starting point |
+| Short code of each result, driver, team and circuit | `/data/ledger.json`, published with the site | Replaced on each build |
+| Date of the last real change of each page | `/data/pages.json` | Replaced on each build |
+| Pages created or updated in the last 8 days, with the reason | `/data/history.json` | Replaced on each build |
+| Counts, changes and items to review | `/data/status.json` | Replaced on each build |
+| Text of the articles | `src/data/news-frozen.json` (git) | Never changed by later races |
+| Run log | KV key `state` | Last 60 runs |
+
+## Schedule (Brasilia time)
+
+| Time | What is checked |
+| --- | --- |
+| 06:40 and 18:40 | Everything: results, standings, drivers, teams, circuits and calendar |
+| Every 10 minutes | Only after a race should have ended, until its result is published, for up to 36 hours |
+
+F1DB usually publishes a race between 3 and 13 hours after the finish. A build starts only when the source has something new.
+
+## Checks before anything goes live
+
+- An older release, a result that disappears or a sudden drop in drivers, teams or circuits stops the build.
+- A corrected winner is published and listed for review in the Control Center.
+- Links, titles, canonicals, share images and structured data are checked on every page.
+- A stopped build changes nothing: Pages keeps serving the previous version.
+- Pages without real changes keep their old date, so the sitemap stays honest.
+
+## Season in progress
+
+`going(y)` in `src/lib/data.mjs` says if a season still has races to run. Texts must not call such a season finished. The champion cards show the last season with a champion. `seasonStory` writes a short summary until the last race, then the full story.
+
+After the first race of a new season, check: `src/data/news-2027-lineup.json` and `src/lib/topic-story.mjs` describe the winter before 2027 and need a new text for the next one. New drivers need a photo and notes, but the pages work without them.
+
+## Free plan use
+
+| Limit | Allowed | This system |
+| --- | --- | --- |
+| Cron triggers per account | 5 | 1 |
+| Worker requests per day | 100,000 | 144 plus panel visits |
+| Pages builds per month | 500 per account | Stops itself at 60 |
+
+## Install
+
+1. Pages project > Settings > Builds: add a deploy hook for branch `Principal`. Its URL is a secret.
+2. Workers & Pages > Create > import this repository. Root directory `monitor`, deploy command `npx wrangler deploy`, no build command. The first deploy creates the KV namespace.
+3. In the new Worker > Settings > Variables and Secrets, add two secrets: `DEPLOY_HOOK_URL` and `ADMIN_PASSWORD` (12 characters or more). Any user name works with that password.
+4. Open the Worker address and press "Atualizar agora".
+
+## Rollback
+
+- Site: Pages project > Deployments > previous deployment > Rollback.
+- Stop updates: remove the cron trigger of `gridandlap-monitor`, or delete the deploy hook. The site stays online.
+- Code: `git revert` the commit and push.

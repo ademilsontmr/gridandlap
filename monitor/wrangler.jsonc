@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "gridandlap-monitor",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // One trigger, every ten minutes. The code decides what to do: 06:40 and 18:40 in Brasilia are full
+  // cycles; other runs only act when a Grand Prix has ended and its result is not on the site yet.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // DATA is where the published data is read from. It works even while the domain is being moved.
+  // The IndexNow key is public by design: it is also served at /<key>.txt on the site.
+  "vars": { "SITE": "https://gridandlap.com", "DATA": "https://gridandlap.pages.dev", "INDEXNOW_KEY": "e96a62bc1e6c1278199fbf3c7e8467fd" },
+  // Holds a single small key with the last 60 runs. Without an id, Wrangler creates the namespace on the first deploy.
+  "kv_namespaces": [{ "binding": "KV" }],
+  "observability": { "enabled": true }
+  // Secrets, never written here: ADMIN_PASSWORD, DEPLOY_HOOK_URL
+}

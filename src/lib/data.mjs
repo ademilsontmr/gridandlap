@@ -49,5 +49,7 @@ export const ranked = [...famous, ...circuits.filter((c) => !FAMOUS.includes(c.i
 export const TYPE = { RACE: 'Permanent circuit', STREET: 'Street circuit', ROAD: 'Public roads' }; export const DIR = { CLOCKWISE: 'Clockwise', ANTI_CLOCKWISE: 'Counterclockwise' };
 
 export const seasonList = Object.keys(standings.drivers).map(Number).sort((a, b) => b - a);
+// A season is going while it still has races to run: its table is not final and nothing about it may be told as finished.
+export const going = (y) => !!byYear[y]?.some((r) => !r.res); export const lastFull = seasonList.find((y) => !going(y));
 export const champion = (y) => standings.drivers[y]?.find((x) => x[3]); export const teamChampion = (y) => standings.teams[y]?.find((x) => x[3]);
 export const next = upcoming[0] ?? null; export const last = done.at(-1);

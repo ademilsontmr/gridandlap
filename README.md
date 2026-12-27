@@ -9,9 +9,13 @@ Static site built with Astro. No database, cookies or tracking.
 | `npm ci` | Install |
 | `npm run dev` | Work on the site at localhost:4321 |
 | `npm run data` | Download the latest F1DB release and rebuild `src/data/generated/` |
-| `npm run build` | Build to `dist/`, then check links, titles, canonicals and structured data |
+| `npm run build` | Download the data, build to `dist/`, then check links, titles, canonicals and structured data. Cloudflare runs this one |
+| `npm run build:offline` | The same without downloading anything |
+| `npm run freeze` | Save the text of a new article, so later races never change it |
 | `npm test` | Check the calculator and the comparison against official results, after a build |
 | `npm run images` | Redraw icons and share images, needed when a circuit is added |
+
+The site updates itself after each race: [docs/automation.md](docs/automation.md).
 
 - Domain and name: `src/lib/site.mjs` (and `public/robots.txt`)
 - Circuit texts and the order of the famous ones: `src/data/circuit-notes.mjs`
