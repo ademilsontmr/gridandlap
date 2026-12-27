@@ -11,7 +11,7 @@ Two articles a day, one in each run. One file: `src/content/news/<slug>.md`. Fro
 | `short` | Name in the breadcrumb, 32 characters at most |
 | `description` | Meta description, 130 to 160 characters, with the main keyword |
 | `lede` | One or two sentences under the headline and in lists, 200 characters at most |
-| `published` | Today in New York, `YYYY-MM-DD` |
+| `published` | The day the article goes live, `YYYY-MM-DD`: the output of `node scripts/news.mjs date`. The exact time is added when it is accepted |
 | `edition` | `1` for the first article of the day, `2` for the second |
 | `season` | Season the article is about, as a number. It groups the articles on /news/ |
 | `keyword` | Main keyword, as people type it. In the h1, the description and the first paragraph. Never one that another article has |

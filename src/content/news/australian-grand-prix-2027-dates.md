@@ -6,8 +6,9 @@ h1: "Australian Grand Prix 2027 dates: April 4 race and a first Sprint"
 short: "Australia 2027 dates"
 description: "Australian Grand Prix 2027 dates: April 1-4 in Melbourne, with the race on April 4 and a first Sprint. See local, US and UK start times for each session."
 lede: "Melbourne moves from round one to round three, adds a Sprint and races on the day its clocks go back."
-published: "2026-12-26"
+published: "2026-12-27"
 edition: 1
+at: "2026-12-27T09:40:00Z"
 season: 2027
 keyword: "australian grand prix 2027 dates"
 secondary: ["melbourne grand prix 2027 dates", "australian grand prix 2027 schedule", "f1 australian grand prix 2027 dates"]

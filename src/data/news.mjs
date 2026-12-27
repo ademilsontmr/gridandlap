@@ -144,5 +144,5 @@ export const first = [
 
 // Markdown articles. In a table, a first cell with only the name of a driver or team gets the photo or the logo.
 const named = new Map([...Object.values(team).filter((x) => x.url).map((x) => [x.name, () => crew(x.id)]), ...Object.values(driver).filter((x) => x.url).map((x) => [x.name, () => who(x.id)])]); const badge = (x) => named.get(x)?.() ?? null;
-const daily = read().map(({ meta: m, body }) => ({ ...m, date: m.published, at: `${m.published}T${m.edition === 1 ? '09:40' : '21:40'}:00Z`, desc: m.description, own: m.own ?? [], url: `/news/${m.topic}/${m.slug}/`, body: () => render(body, badge) })).sort((x, y) => y.at.localeCompare(x.at));
+const daily = read().map(({ meta: m, body }) => ({ ...m, date: m.published, at: m.at ?? `${m.published}T${m.edition === 1 ? '09:40' : '21:40'}:00Z`, desc: m.description, own: m.own ?? [], url: `/news/${m.topic}/${m.slug}/`, body: () => render(body, badge) })).sort((x, y) => y.at.localeCompare(x.at) || y.edition - x.edition);
 export const news = [...daily, ...first].sort((x, y) => y.date.localeCompare(x.date));

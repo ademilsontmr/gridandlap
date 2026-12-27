@@ -12,7 +12,7 @@ The owner's rules: more than 600 words of useful text, invent nothing, no paddin
 
 - Work from the latest version: git fetch origin && git checkout -B work origin/Principal && npm ci --no-audit --no-fund
 - Read docs/news-format.md fully. It has every rule of the file.
-- Run: node scripts/news.mjs list. It shows every article with its keyword, picture and links. Today's date is the output of: TZ=America/New_York date +%F. Count the files in src/content/news/*.md whose `published` is today. The ten older articles without a keyword do not count for the daily limit. Two files today: stop and say so. One: yours is edition 2. None: edition 1.
+- Run: node scripts/news.mjs list. It shows every article with its keyword, picture and links. The date of your article is the day it goes live, which is the output of: node scripts/news.mjs date. Count the files in src/content/news/*.md whose `published` is that date. The ten older articles without a keyword do not count for the daily limit. Two files: stop and say so. One: yours is edition 2. None: edition 1.
 - Read the two newest Markdown articles in src/content/news/, if there are any, for the format. Do not copy sentences or the structure of headings from them.
 
 ## 2. Choose the topic by search demand
