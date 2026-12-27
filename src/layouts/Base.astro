@@ -1,7 +1,7 @@
 ---
 import { flagMark } from '../lib/mark.mjs';
-import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
-import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url'; import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import '../styles/fonts.css'; import '../styles/global.css';
+import montserrat from '../fonts/montserrat-latin.woff2?url'; import inter from '../fonts/inter-latin.woff2?url';
 import Footer from '../components/Footer.astro'; import Share from '../components/Share.astro'; import { SITE, NAME, ogOf } from '../lib/site.mjs'; import { meta } from '../lib/data.mjs';
 const { title, description, h1, lede, crumbs = [], schema = [], kind = 'WebPage', about, bare = false, noindex = false, type = 'website', modified } = Astro.props;
 const path = Astro.url.pathname; const url = SITE + path; const img = SITE + ogOf(path); const trail = [['Home', '/'], ...crumbs]; const day = modified ?? meta.updated.slice(0, 10);
