@@ -36,8 +36,8 @@ jobs:
       - run: node scripts/news.mjs check "$FILE"
       - name: Build the whole site with the article
         run: |
-          npm test
           npm run build
+          npm test
       - name: Put it in Principal
         run: |
           h1=$(node scripts/news.mjs mark "$FILE")
@@ -46,3 +46,4 @@ jobs:
           git reset -q && git add "$FILE" src/content/news/latest.json
           git commit -qm "[CF-Pages-Skip] News: $h1"
           git restore . && git pull -q --rebase origin Principal && git push origin HEAD:Principal
+          git push -q origin --delete "$GITHUB_REF_NAME"
