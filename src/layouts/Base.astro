@@ -1,0 +1,43 @@
+---
+import { flagMark } from '../lib/mark.mjs';
+import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
+import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url'; import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import Footer from '../components/Footer.astro'; import { SITE, NAME, ogOf } from '../lib/site.mjs'; import { meta } from '../lib/data.mjs';
+const { title, description, h1, lede, crumbs = [], schema = [], kind = 'WebPage', about, bare = false, noindex = false, type = 'website', modified } = Astro.props;
+const path = Astro.url.pathname; const url = SITE + path; const img = SITE + ogOf(path); const trail = [['Home', '/'], ...crumbs]; const day = modified ?? meta.updated.slice(0, 10);
+const graph = [
+  { '@type': 'Organization', '@id': `${SITE}/#organization`, name: NAME, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 }, description: 'Independent, fan-made guide to Formula 1 racing.' },
+  { '@type': 'WebSite', '@id': `${SITE}/#website`, name: NAME, alternateName: 'gridandlap.com', url: `${SITE}/`, inLanguage: 'en', publisher: { '@id': `${SITE}/#organization` } },
+  { '@type': kind, '@id': `${url}#webpage`, url, name: title, description, inLanguage: 'en', isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#organization` }, dateModified: day, primaryImageOfPage: { '@type': 'ImageObject', url: img, width: 1200, height: 630 }, ...(about ? { [kind === 'ProfilePage' ? 'mainEntity' : 'about']: Array.isArray(about) ? about.map((x) => ({ '@id': x })) : { '@id': about } } : {}), ...(crumbs.length ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}) },
+  ...(crumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) }] : []), ...schema];
+const nav = [['News', '/news/'], ['Schedule', '/schedule/'], ['Results', '/results/'], ['Standings', '/standings/'], ['Drivers', '/drivers/'], ['Teams', '/teams/'], ['Circuits', '/circuits/'], ['Compare', '/compare/']];
+const past = [['Champions', '/champions/'], ['Statistics', '/statistics/'], ['Records', '/records/'], ['Seasons', '/seasons/']];
+const more = [['History', past], ['Tools', [['Championship calculator', '/championship-calculator/']]]];
+// On phones News is the last item, and the calculator stays in the footer.
+const phoneNav = [...nav.slice(1, -1), ...past, nav.at(-1), nav[0]];
+const cur = (h) => (path === h ? 'page' : path.startsWith(h) ? 'true' : undefined);
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title><meta name="description" content={description} />{!noindex && <link rel="canonical" href={url} />}
+<meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1'} />
+<link rel="preload" href={montserrat} as="font" type="font/woff2" crossorigin /><link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" /><meta name="theme-color" content="#0c3b2e" />
+<meta property="og:site_name" content={NAME} /><meta property="og:locale" content="en_US" /><meta property="og:type" content={type} />{type === 'article' && <meta property="article:published_time" content={modified} />}<meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={url} /><meta property="og:image" content={img} /><meta property="og:image:type" content="image/jpeg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={h1 ?? title} /><meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')} />
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="brand" href="/"><svg viewBox="0 0 84 64" width="58" height="44" aria-hidden="true" set:html={flagMark()} /><span class="bt"><span>Grid <b>&amp;</b> Lap</span><small>From grid to glory.</small></span></a>
+<nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}<li><details class="more"><summary class:list={{ on: more.some(([, l]) => l.some(([, h]) => cur(h))) }}>More<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1.500 1.500 6 6 10.500 1.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></summary><div class="mb">{more.map(([t, l]) => <div><b>{t}</b><ul>{l.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></div>)}</div></details></li></ul></nav>
+<button class="sbtn" type="button" data-search aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{phoneNav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div></header>
+<main id="main">
+{!bare && <div class="head"><div class:list={['wrap', { hp: Astro.slots.has('portrait') }]}><slot name="portrait" />{crumbs.length > 0 && <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>}<h1 class:list={[{ lw: Astro.slots.has('portrait') && h1.split(' ').some((w) => w.length > 11) }]}>{h1}</h1>{lede && <p class="lede">{lede}</p>}</div></div>}
+<slot />
+</main>
+<Footer />
+<script is:inline>(function(){var m=document.querySelector('.more');document.addEventListener('click',function(e){if(m.open&&!m.contains(e.target))m.open=false});m.addEventListener('focusout',function(e){if(e.relatedTarget&&!m.contains(e.relatedTarget))m.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.open){m.open=false;m.firstElementChild.focus()}})})()</script>
+<script is:inline>document.querySelectorAll('time[data-local]').forEach(function(e){var d=new Date(e.dateTime);if(!isNaN(d))e.textContent=d.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})</script>
+</body></html>

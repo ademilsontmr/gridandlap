@@ -1,0 +1,5 @@
+---
+// The news section of a driver, team, circuit or subject. Up to four articles, then a button to the full list. Shows nothing when there is no article.
+import NewsCards from './NewsCards.astro'; import { newsOf, topic } from '../lib/topics.mjs'; const { id, title, band = false } = Astro.props; const l = newsOf(id); const t = topic[id];
+---
+{l.length > 0 && <section id="news" class:list={{ band }}><div class="wrap"><h2>{title}</h2><NewsCards l={l.slice(0, 4)} k="f" /><p class="mt"><a class="btn" href={t ? t.url : '/news/'}>{t && l.length > 1 ? `Read all ${l.length} articles` : t ? `More ${t.kind === 'subject' ? t.name.toLowerCase() : t.name} news` : 'All news'}</a></p></div></section>}

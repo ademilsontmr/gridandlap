@@ -1,0 +1,6 @@
+---
+// The sources of a text, as one quiet line at the end: pages on this site where its numbers can be checked, or pages of other sites with `out`. l: [[address, name]]
+const { l, id = 'sources', out = false, note = 'counted from our own race data.' } = Astro.props;
+---
+<div class="so" id={id}><p><b>Sources</b>{note && <span>{note}</span>}</p><ul>{l.map(([u, t]) => <li><a href={u} rel={out ? 'noopener' : undefined}>{t}</a></li>)}</ul></div>
+<style>.so{scroll-margin-top:70px;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.92rem;line-height:1.5;color:var(--mute);max-width:60rem}.so p{margin:0;font-size:inherit}.so b{margin-right:.5rem;color:var(--ink)}.so ul{list-style:none;margin:.15rem 0 0;padding:0;display:flex;flex-wrap:wrap;column-gap:1.5rem}.so li{margin:0}.so a{display:inline-block;padding:.3rem 0;color:var(--mute);text-decoration-color:var(--line);text-underline-offset:.25em}.so a:hover{text-decoration-color:currentColor}@media (max-width:640px){.so{font-size:.88rem}.so a{padding:.35rem 0}}</style>

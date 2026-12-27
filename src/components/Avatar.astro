@@ -1,0 +1,4 @@
+---
+import { avatar } from '../lib/avatar.mjs'; import { driver } from '../lib/data.mjs'; const { id, size = 40, alt, eager } = Astro.props;
+---
+<Fragment set:html={avatar(driver[id], size, { alt, eager })} />

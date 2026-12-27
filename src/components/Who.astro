@@ -1,0 +1,6 @@
+---
+// A driver with photo, or a team with logo: the name, and below it a short line. Without a slot the line is the nationality or the country.
+import Avatar from './Avatar.astro'; import Logo from './Logo.astro'; import { flag } from '../lib/avatar.mjs'; import { driver, team, code, country, demonym } from '../lib/data.mjs';
+const { id, isTeam, bare, badge } = Astro.props; const x = isTeam ? team[id] : driver[id]; const own = Astro.slots.has('default');
+---
+<span class="wh"><span class={isTeam ? 'pic tp' : 'pic'}>{isTeam ? <Logo id={id} size={52} /> : <Avatar id={id} size={40} />}</span><span class="nme">{x.url ? <a href={x.url}><b>{x.name}</b></a> : <b>{x.name}</b>}{badge && <em>{badge}</em>}{!bare && <small>{!isTeam && <Fragment set:html={flag(code(x.nat), own ? country(x.nat) : '', 16)} />}{own ? <slot /> : isTeam ? country(x.country) : demonym(x.nat)}</small>}</span></span>

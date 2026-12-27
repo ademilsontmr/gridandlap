@@ -1,0 +1,6 @@
+---
+// A circuit outline as inline SVG. With `lap` it draws itself and a dot laps it in race direction; `trail` adds the red line behind the dot.
+import { track } from '../lib/track.mjs'; const { layout, dir, label, lap = 15, w = 9, k = '', trail = false } = Astro.props; const t = track(layout, dir); const [x, y, W, H] = t.box(24); const id = `t-${layout}${k}`;
+---
+<svg class="track" viewBox={`${x} ${y} ${W} ${H}`} role="img" aria-label={label}><path id={lap > 0 ? id : undefined} d={t.d} fill="none" stroke="currentColor" stroke-width={w} stroke-linejoin="round" />
+  {lap > 0 && trail && <path class="car" d={t.d} pathLength="100" fill="none" stroke="#ff4d5e" stroke-width={w} stroke-linejoin="round" stroke-dasharray="9 91"><animate attributeName="stroke-dashoffset" values={t.rev ? '-100;0' : '9;-91'} dur={`${lap}s`} repeatCount="indefinite" /></path>}{lap > 0 && <circle class="car" r={w} fill="var(--red)" stroke="#fff" stroke-width={(w / 3).toFixed(1)}><animateMotion dur={`${lap}s`} repeatCount="indefinite" calcMode="linear" keyTimes="0;1" keyPoints={t.rev ? '1;0' : '0;1'}><mpath href={`#${id}`} /></animateMotion></circle>}</svg>

@@ -1,0 +1,5 @@
+---
+// Two small photos and "A vs B", for links and buttons that open a comparison.
+import Avatar from './Avatar.astro'; const { a, b, full } = Astro.props; const n = full ? 'name' : 'last';
+---
+<span class="duo"><span class="ph"><Avatar id={a.id} size={34} /><Avatar id={b.id} size={34} /></span><span>{a[n]} vs {b[n]}</span></span>

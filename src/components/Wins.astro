@@ -1,0 +1,5 @@
+---
+// Races won by a driver, or by a team (byDriver). rows: [race, result line].
+import Who from './Who.astro'; import { circuit, color } from '../lib/data.mjs'; const { rows, caption, byDriver } = Astro.props;
+---
+<div class="tw vt"><table><caption>{caption}</caption><thead><tr><th class="l" scope="col">Race</th><th class="l" scope="col">{byDriver ? 'Driver' : 'Team'}</th><th scope="col">Grid</th></tr></thead><tbody>{rows.map(([r, x]) => <tr style={`--c:${color(x[2])}`}><th scope="row"><span class="wh"><img class="tk" src={`/tracks/${circuit[r.c].now.id}-s.svg`} width="68" height="47" alt="" loading="lazy" decoding="async" /><span class="nme"><a href={r.url}><b>{r.y} {r.title.replace(' Grand Prix', '')}</b></a><small><a href={circuit[r.c].url}>{circuit[r.c].name}</a></small></span></span></th><td class="l">{byDriver ? <Who id={x[1]} /> : <Who id={x[2]} isTeam bare />}</td><td>{x[7] ?? '–'}</td></tr>)}</tbody></table></div>

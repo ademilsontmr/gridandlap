@@ -1,0 +1,6 @@
+---
+import Who from './Who.astro'; import { team, color } from '../lib/data.mjs'; const { rows, caption } = Astro.props;
+const WORD = { DNF: 'Did not finish', DNS: 'Did not start', DSQ: 'Disqualified', NC: 'Not classified', DNQ: 'Did not qualify', DNPQ: 'Did not pre-qualify', DNP: 'Did not practice', EX: 'Excluded' };
+---
+<div class="tw vt rs"><table><caption>{caption}</caption><thead><tr><th scope="col">Pos</th><th class="l" scope="col">Driver and team</th><th class="x" scope="col">Grid</th><th class="x" scope="col">Laps</th><th class="x" scope="col">Time or status</th><th scope="col">Points</th></tr></thead>
+<tbody>{rows.map((r) => <tr style={`--c:${color(r[2])}`}><td class={WORD[r[0]] ? 'ps o' : 'ps'}>{WORD[r[0]] ? <abbr title={WORD[r[0]]}>{r[0]}</abbr> : r[0]}</td><th scope="row"><Who id={r[1]}>{team[r[2]].url ? <a href={team[r[2]].url}>{team[r[2]].name}</a> : team[r[2]].name}</Who></th><td class="x">{r[7] ?? '–'}</td><td class="x">{r[4] ?? '–'}</td><td class="x">{r[5] ?? '–'}</td><td class="pts"><b>{r[6] || '–'}</b>{r[5] && <small class="mob">{r[5]}</small>}</td></tr>)}</tbody></table></div>

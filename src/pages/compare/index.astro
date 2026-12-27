@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro'; import Duel from '../../components/Duel.astro'; import Duo from '../../components/Duo.astro'; import { comparable, careerOf, duels } from '../../lib/duels.mjs'; import { card, pair } from '../../lib/duel.mjs'; import { items } from '../../lib/schema.mjs';
+const A = 'lewis-hamilton', B = 'max-verstappen'; const top = duels.slice(0, 15); const now = comparable.filter((d) => d.current), old = comparable.filter((d) => !d.current); const c = pair(careerOf(A), careerOf(B));
+---
+<Base title="Compare F1 Drivers: Head-to-Head Career Statistics" description={`Pick any two of ${comparable.length} Formula 1 drivers and compare titles, wins, poles, podiums and their head-to-head record in every race they entered together.`} h1="Compare F1 drivers" lede={`Pick any two of ${comparable.length} drivers and see who comes out ahead.`} crumbs={[['Compare', '/compare/']]} schema={[items('Formula 1 driver comparisons', top.map((d) => [`${d.a.name} vs ${d.b.name}`, d.url]))]}>
+<section><div class="wrap"><h2 class="vh">Choose two drivers</h2>
+<div class="cards pick" id="pick">{[['a', 'First driver', A, c[0]], ['b', 'Second driver', B, c[1]]].map(([k, l, sel, col], i) => <>{i > 0 && <button type="button" id="swap"><span class="sw">Swap <span class="vh">the two </span>drivers</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>}<div class="sl"><div class={i ? 'dc r' : 'dc'} id={`c${k}`} style={`--c:${col}`} set:html={card(careerOf(sel))} /><label for={k}>{l}</label><select id={k}><optgroup label="Raced this season">{now.map((d) => <option value={d.id} selected={d.id === sel}>{d.name}</option>)}</optgroup><optgroup label="All-time">{old.map((d) => <option value={d.id} selected={d.id === sel}>{d.name}</option>)}</optgroup></select></div></>)}</div>
+<p id="msg" role="status" class="vh"></p><p id="err" class="er" hidden></p><Duel a={careerOf(A)} b={careerOf(B)} /></div></section>
+<section class="band"><div class="wrap"><h2>Popular comparisons</h2><ul class="years pop">{top.map((d) => <li><a href={d.url}><Duo a={d.a} b={d.b} full /></a></li>)}</ul></div></section>
+</Base>
+<script>
+import { board, card, pair } from '../../lib/duel.mjs';
+const $ = (id: string) => document.getElementById(id)!; const a = $('a') as HTMLSelectElement, b = $('b') as HTMLSelectElement; const cache: Record<string, Promise<any>> = {}; let turn = 0; let was = [a.value, b.value];
+const load = (id: string) => (cache[id] ??= fetch(`/data/duel/${id}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete cache[id]; throw e; }));
+const oops = (t: string) => { $('err').textContent = t; $('err').hidden = !t; };
+async function show(save = true) {
+  const me = ++turn; let x: any, y: any; $('board').setAttribute('aria-busy', 'true');
+  try { [x, y] = await Promise.all([load(a.value), load(b.value)]); } catch { if (me === turn) { $('board').removeAttribute('aria-busy'); oops('The numbers could not be loaded. Check your connection and pick the driver again.'); } return; } if (me !== turn) return;
+  oops(''); $('board').removeAttribute('aria-busy'); const c = pair(x, y); [[$('ca'), x, c[0]], [$('cb'), y, c[1]]].forEach(([e, d, k]: any) => { e.innerHTML = card(d); e.style.setProperty('--c', k); }); $('board').innerHTML = board(x, y); was = [a.value, b.value];
+  if (save) { $('msg').textContent = `Comparing ${x.name} and ${y.name}.`; history.replaceState(null, '', `?a=${a.value}&b=${b.value}`); }
+}
+// Picking the driver already on the other side swaps the two.
+const pick = (i: number) => () => { if (a.value === b.value) (i ? a : b).value = was[i]; show(); };
+const has = (s: HTMLSelectElement, v: string | null) => !!v && [...s.options].some((o) => o.value === v); const q = new URLSearchParams(location.search); const [p, r] = [q.get('a'), q.get('b')];
+if (has(a, p) && has(b, r) && p !== r) { a.value = p!; b.value = r!; } else { a.value = 'lewis-hamilton'; b.value = 'max-verstappen'; } if (a.value !== was[0] || b.value !== was[1] || p) show(false);
+a.addEventListener('change', pick(0)); b.addEventListener('change', pick(1)); $('swap').addEventListener('click', () => { [a.value, b.value] = [b.value, a.value]; show(); });
+</script>
+<style>.pop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.sl{min-width:0;display:flex;flex-direction:column}.sl .dc{flex:1;border-bottom:0;border-radius:var(--r) var(--r) 0 0}.sl label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sl select{border-radius:0 0 var(--r) var(--r);border-color:#7d9187;font-weight:650;text-overflow:ellipsis}#swap{align-self:center;width:48px;height:48px;border-radius:50%;border:1.5px solid #7d9187;background:#fff;color:var(--green);display:grid;place-items:center}#swap:hover{background:var(--wash)}
+.er{color:#a3142c;font-weight:600;margin:1rem 0 0}#board{transition:opacity .15s}.sw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media (max-width:720px){#swap{grid-area:2/1/3/3;width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:.6rem;border-radius:10px;font-weight:650;font-size:.95rem}.sw{position:static;width:auto;height:auto;clip-path:none;order:1}.sl select{padding-inline:.6rem 1.9rem;background-position:right .5rem center}}</style>
+<style is:global>#board[aria-busy]{opacity:.5}</style>

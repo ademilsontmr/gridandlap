@@ -1,0 +1,491 @@
+{
+ "alfa-romeo": {
+  "w": 240,
+  "h": 41,
+  "by": "Alfa Romeo - Sauber Group",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Alfa_Romeo_F1_Team_Stake_Logo.svg"
+ },
+ "alphatauri": {
+  "w": 168,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://it.wikipedia.org/wiki/File:Scuderia_AlphaTauri_Logo.svg"
+ },
+ "alpine": {
+  "w": 240,
+  "h": 120,
+  "by": "Alpine",
+  "lic": "All rights reserved, Alpine",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "arrows": {
+  "w": 158,
+  "h": 144,
+  "by": "Arrows Grand Prix International",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Arrows_Grand_Prix_logo.png"
+ },
+ "aston-martin": {
+  "w": 240,
+  "h": 55,
+  "by": "Aston Martin",
+  "lic": "All rights reserved, Aston Martin",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "ats-wheels": {
+  "w": 240,
+  "h": 76,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:ATS.svg"
+ },
+ "audi": {
+  "w": 240,
+  "h": 82,
+  "by": "Audi",
+  "lic": "All rights reserved, Audi",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "bar": {
+  "w": 240,
+  "h": 71,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:BAR_logo.png"
+ },
+ "benetton": {
+  "w": 240,
+  "h": 68,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Benetton_F1_Logo.svg"
+ },
+ "bmw-sauber": {
+  "w": 240,
+  "h": 39,
+  "by": "This W3C-unspecified vector image was created with Inkscape by Lispir (Lispir) .",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:BMW_Sauber_Logo.svg"
+ },
+ "brabham": {
+  "w": 205,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Brabham_racing_organisation_logo.svg"
+ },
+ "brawn": {
+  "w": 240,
+  "h": 32,
+  "by": "Brawn GP",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Brawn_GP_logo.svg"
+ },
+ "brm": {
+  "w": 118,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:BRMLogo.jpg"
+ },
+ "cadillac": {
+  "w": 240,
+  "h": 90,
+  "by": "Cadillac",
+  "lic": "All rights reserved, Cadillac",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "caterham": {
+  "w": 240,
+  "h": 42,
+  "by": "Caterham F1 Team",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Caterham_F1_Team_logo_(2014).svg"
+ },
+ "connaught": {
+  "w": 240,
+  "h": 82,
+  "by": "In Vitrio",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Connaught_badge.jpg"
+ },
+ "cooper": {
+  "w": 144,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://commons.wikimedia.org/wiki/File:Cooper_car_company.png"
+ },
+ "dallara": {
+  "w": 240,
+  "h": 43,
+  "by": "™/®Dallara Automobili S.p.A.",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Dallara_logo.svg"
+ },
+ "eagle": {
+  "w": 110,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://en.wikipedia.org/wiki/File:Anglo_American_Racers_logo.svg"
+ },
+ "ensign": {
+  "w": 240,
+  "h": 57,
+  "by": "In Vitrio",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Ensign_team_logo_from_the_N180,_Silverstone_Classic,_2017.jpg"
+ },
+ "ferrari": {
+  "w": 107,
+  "h": 144,
+  "by": "Ferrari",
+  "lic": "All rights reserved, Ferrari",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "fittipaldi": {
+  "w": 180,
+  "h": 27,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Copersucar.png"
+ },
+ "footwork": {
+  "w": 170,
+  "h": 107,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://en.wikipedia.org/wiki/File:Footwork_logo.png"
+ },
+ "force-india": {
+  "w": 240,
+  "h": 60,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Logo_Force_India_F1.svg"
+ },
+ "frank-williams-racing-cars": {
+  "w": 240,
+  "h": 140,
+  "by": "User:Thesupermat; User: Matthias v.d. Elbe",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Frank_Williams_Racing_Cars_logo.jpg"
+ },
+ "gordini": {
+  "w": 240,
+  "h": 116,
+  "by": "Vectorized by Connormah",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Gordini_Logo.svg"
+ },
+ "haas": {
+  "w": 163,
+  "h": 144,
+  "by": "Haas",
+  "lic": "All rights reserved, Haas",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "hesketh": {
+  "w": 92,
+  "h": 144,
+  "by": "In Vitrio",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Hesketh_%22teddy_bear%22_logo_used_in_1974_and_1975.jpg"
+ },
+ "honda": {
+  "w": 240,
+  "h": 78,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Logo_Honda_F1_Racing.svg"
+ },
+ "hrt": {
+  "w": 240,
+  "h": 119,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:HRT_F1_TEAM_2012.svg"
+ },
+ "jaguar": {
+  "w": 240,
+  "h": 126,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://en.wikipedia.org/wiki/File:JaguarRacing2000.svg"
+ },
+ "jordan": {
+  "w": 240,
+  "h": 48,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Jordan_Grand_Prix_logo.png"
+ },
+ "kick-sauber": {
+  "w": 165,
+  "h": 144,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:2023_Stake_F1_Team_Kick_Sauber_logo.png"
+ },
+ "kurtis-kraft": {
+  "w": 240,
+  "h": 113,
+  "by": "In Vitrio",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Kurtis_Kraft_car_badge.jpg"
+ },
+ "lancia": {
+  "w": 141,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Lancia_Logo_alt.svg"
+ },
+ "leyton-house": {
+  "w": 169,
+  "h": 54,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://en.wikipedia.org/wiki/File:Leyton_house_logo.png"
+ },
+ "ligier": {
+  "w": 206,
+  "h": 144,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Logo_Ligier.svg"
+ },
+ "lola": {
+  "w": 240,
+  "h": 45,
+  "by": "Lola Cars Ltd",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Lola_Cars_logo.png"
+ },
+ "lotus": {
+  "w": 144,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://de.wikipedia.org/wiki/Datei:Team_Lotus_F1_Logo.svg"
+ },
+ "lotus-f1": {
+  "w": 240,
+  "h": 103,
+  "by": "Matthias v.d. Elbe",
+  "lic": "CC BY-SA 3.0",
+  "url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Lotus_F1_Team_logo.jpg"
+ },
+ "march": {
+  "w": 168,
+  "h": 61,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:March.jpg"
+ },
+ "marussia": {
+  "w": 240,
+  "h": 105,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:Marussia_logo_2012.png"
+ },
+ "maserati": {
+  "w": 240,
+  "h": 97,
+  "by": "Maserati",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Maserati_logo_2.svg"
+ },
+ "matra": {
+  "w": 144,
+  "h": 144,
+  "by": "Matra Sports",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Matra_sports_logo.svg"
+ },
+ "mclaren": {
+  "w": 240,
+  "h": 132,
+  "by": "McLaren",
+  "lic": "All rights reserved, McLaren",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "mercedes": {
+  "w": 144,
+  "h": 144,
+  "by": "Mercedes",
+  "lic": "All rights reserved, Mercedes",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "minardi": {
+  "w": 240,
+  "h": 32,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Minardi_F1_Team.svg"
+ },
+ "onyx": {
+  "w": 169,
+  "h": 56,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:Onyx.gif"
+ },
+ "osella": {
+  "w": 96,
+  "h": 144,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Osella.svg"
+ },
+ "penske": {
+  "w": 240,
+  "h": 72,
+  "by": "™/®Penske Racing, Inc",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Team_Penske_logo.svg"
+ },
+ "porsche": {
+  "w": 240,
+  "h": 17,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Porsche_Schriftzug.svg"
+ },
+ "prost": {
+  "w": 240,
+  "h": 106,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://it.wikipedia.org/wiki/File:Prost_Grand_Prix_logo.png"
+ },
+ "racing-bulls": {
+  "w": 172,
+  "h": 144,
+  "by": "Racing Bulls",
+  "lic": "All rights reserved, Racing Bulls",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "racing-point": {
+  "w": 240,
+  "h": 143,
+  "by": "Racing Point UK Limited",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:BWT_Racing_Point_Logo.svg"
+ },
+ "red-bull": {
+  "w": 240,
+  "h": 90,
+  "by": "Red Bull",
+  "lic": "All rights reserved, Red Bull",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "renault": {
+  "w": 240,
+  "h": 79,
+  "by": "Renault F1 Team",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Renault_F1_Team_logo_2019.png"
+ },
+ "sauber": {
+  "w": 144,
+  "h": 144,
+  "by": "Juanchocarbonero",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Logo_Sauber_F1.png"
+ },
+ "shadow": {
+  "w": 210,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:Shadow_Racing_Cars_logo.jpg"
+ },
+ "stewart": {
+  "w": 240,
+  "h": 140,
+  "by": "Stewart gp",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Stewart-logo.jpg"
+ },
+ "surtees": {
+  "w": 240,
+  "h": 41,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://commons.wikimedia.org/wiki/File:SurteesLogo.svg"
+ },
+ "talbot-lago": {
+  "w": 124,
+  "h": 144,
+  "by": "Unknown author",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Talbot_brand_logo_1954.png"
+ },
+ "toleman": {
+  "w": 240,
+  "h": 52,
+  "by": "In Vitrio",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "src": "https://commons.wikimedia.org/wiki/File:Toleman_badge,_Race_Retro_Stoneleigh_2018.jpg"
+ },
+ "toro-rosso": {
+  "w": 240,
+  "h": 52,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:Scuderia_Toro_Rosso_206-2017_Logo.svg"
+ },
+ "toyota": {
+  "w": 240,
+  "h": 43,
+  "by": "Panasonic Toyota Racing",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Panasonic_Toyota_Racing_logo.svg"
+ },
+ "tyrrell": {
+  "w": 240,
+  "h": 63,
+  "by": "Original: Unknown Author SVG: DraftSaturn15",
+  "lic": "Public domain",
+  "src": "https://commons.wikimedia.org/wiki/File:Tyrrell.svg"
+ },
+ "vanwall": {
+  "w": 240,
+  "h": 77,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:Vanwall_logo.jpg"
+ },
+ "williams": {
+  "w": 240,
+  "h": 134,
+  "by": "Williams",
+  "lic": "All rights reserved, Williams",
+  "src": "https://www.formula1.com/en/teams"
+ },
+ "wolf": {
+  "w": 172,
+  "h": 144,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://fr.wikipedia.org/wiki/Fichier:Logo_wolf_racing.png"
+ },
+ "zakspeed": {
+  "w": 172,
+  "h": 53,
+  "by": "",
+  "lic": "Not a free file, rights belong to the owner",
+  "src": "https://en.wikipedia.org/wiki/File:Zakspeed_logo.png"
+ }
+}

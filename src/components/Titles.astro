@@ -1,0 +1,5 @@
+---
+// The years of the titles with the country of the race that settled each one. rows: [year, country id or nothing].
+import { flag } from '../lib/avatar.mjs'; import { code, country } from '../lib/data.mjs'; const { rows } = Astro.props;
+---
+<ul class="ti" aria-label="Where each title was settled">{rows.map(([y, c]) => <li><b>{y}</b>{c && <><Fragment set:html={flag(code(c), '', 18, true)} />{country(c).replace('United States of America', 'United States')}</>}</li>)}</ul>

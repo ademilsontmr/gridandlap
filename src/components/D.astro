@@ -1,0 +1,5 @@
+---
+// A driver's name with the flag of the country, linked when the driver has a page.
+import { driver, code, country } from '../lib/data.mjs'; import { flag } from '../lib/avatar.mjs'; const d = driver[Astro.props.id];
+---
+<span class="dn"><Fragment set:html={flag(code(d.nat), country(d.nat))} />{d.url ? <a href={d.url}>{d.name}</a> : <span>{d.name}</span>}</span>

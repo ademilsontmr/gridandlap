@@ -1,0 +1,6 @@
+---
+// Ranking of drivers or teams. rows: { id, v, k?, link? }. Rows with the same value (or the same k) share the position.
+import Who from './Who.astro'; import { color, colorOf } from '../lib/data.mjs'; const { caption, rows, isTeam, label, text } = Astro.props;
+let pos = 0; const list = rows.map((r, i) => { const p = rows[i - 1]; if (!p || (p.k ?? p.v) !== (r.k ?? r.v)) pos = i + 1; return { ...r, pos }; });
+---
+<div class="tw vt"><table><caption>{caption}</caption><thead><tr><th scope="col">Pos</th><th class="l" scope="col">{isTeam ? 'Team' : 'Driver'}</th><th scope="col">{label}</th></tr></thead><tbody>{list.map((r) => <tr style={`--c:${isTeam ? color(r.id) : colorOf(r.id)}`}><td class="ps">{r.pos}</td><th scope="row">{r.link ? <Who id={r.id} isTeam={isTeam}><a class="u" href={r.link[1]}>{r.link[0]}</a></Who> : <Who id={r.id} isTeam={isTeam} />}</th><td class={text ? 'pts t' : 'pts'}><b>{r.v}</b></td></tr>)}</tbody></table></div>

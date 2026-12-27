@@ -1,0 +1,4 @@
+---
+import { logo } from '../lib/avatar.mjs'; import { team, color } from '../lib/data.mjs'; const { id, size = 60, alt } = Astro.props;
+---
+<Fragment set:html={logo({ ...team[id], color: color(id) }, size, alt)} />

@@ -1,0 +1,6 @@
+---
+// The subjects of the news in one plain line. Teams, drivers and circuits are in the list at the end of /news/.
+import { topics } from '../lib/topics.mjs'; const { now } = Astro.props;
+---
+<nav class="nt0" aria-label="News subjects"><ul><li><a href="/news/" aria-current={now ? undefined : 'page'}>All news</a></li>{topics.filter((x) => x.kind === 'subject').map((x) => <li><a href={x.url} aria-current={x.id === now ? 'page' : undefined}>{x.name}</a></li>)}<li><a href="/news/#topics">Teams and drivers</a></li></ul></nav>
+<style>.nt0{border-bottom:1px solid var(--line)}.nt0 ul{list-style:none;margin:0;padding:0;display:flex;gap:1.8rem}.nt0 li{margin:0;flex:none}.nt0 a{display:flex;align-items:center;min-height:46px;color:var(--mute);font-weight:600;text-decoration:none;white-space:nowrap}.nt0 a:hover{text-decoration:underline;text-underline-offset:.3em}.nt0 a[aria-current]{color:var(--green);box-shadow:inset 0 -3px var(--red)}.nt0 a:focus-visible{outline-offset:-3px}@media (max-width:640px){.nt0{margin-inline:-1rem}.nt0 ul{gap:1.3rem;overflow-x:auto;padding:0 1rem;scrollbar-width:none}.nt0 ul::-webkit-scrollbar{display:none}}</style>

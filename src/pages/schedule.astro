@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro'; import NewsFor from '../components/NewsFor.astro'; import Races from '../components/Races.astro'; import Calendar from '../components/Calendar.astro'; import Fold from '../components/Fold.astro'; import NextRace from '../components/NextRace.astro'; import { upcoming, byYear, next, date, meta } from '../lib/data.mjs'; import { event, items } from '../lib/schema.mjs';
+const y = next?.y ?? meta.season; const list = byYear[y]; const first = list[0]; const end = list.at(-1); const sprints = list.filter((r) => r.s?.some((s) => s[0] === 'Sprint')); const prev = byYear[y - 1];
+---
+<Base title={`F1 Schedule ${y}: Full Race Calendar and Start Times`} description={`The ${y} Formula 1 calendar: all ${list.length} races with dates, circuits, sprint weekends and start times in your own time zone, from ${first.title.replace(' Grand Prix', '')} to ${end.title.replace(' Grand Prix', '')}.`} h1={`F1 schedule ${y}`} lede={`The ${y} season has ${list.length} races. It starts with the ${first.title} on ${date(first.d)} and ends with the ${end.title} on ${date(end.d)}.`} crumbs={[['Schedule', '/schedule/']]} schema={[items(`Formula 1 ${y} races`, list.map((r) => [`${r.y} ${r.title}`, r.url])), ...upcoming.map((r) => event(r))]}>
+{next && <section><div class="wrap"><NextRace r={next} /></div></section>}
+<section><div class="wrap"><h2>All {list.length} races of {y}</h2><Calendar races={list} next={next} caption={`${y} race calendar`} /><p class="note mt">Dates are in UTC and start times appear in your own time zone. There are {sprints.length} sprint weekends: {sprints.map((r) => r.title.replace(' Grand Prix', '')).join(', ')}. Dates and times can still change.</p></div></section>
+<section class="band"><div class="wrap"><h2>Results from {y - 1}</h2><Fold id="fo" n={8} total={prev.length} label={`Show all ${prev.length} races`}><Races races={prev} caption={`${y - 1} race winners`} /></Fold><p class="mt"><a class="btn" href="/results/">See {meta.season} results in full</a></p></div></section>
+<NewsFor id="calendar" title="Calendar news" />
+</Base>

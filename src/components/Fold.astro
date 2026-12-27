@@ -1,0 +1,9 @@
+---
+// On phones a long list shows its first items and a button opens the rest. Everything stays in the HTML, and wider screens show it all.
+const { id, n, total, label } = Astro.props;
+---
+{total > n ? <div class={`fold f${n}`}><input type="checkbox" id={id} /><slot /><label for={id}>{label}</label></div> : <slot />}
+<style is:global>.fold{position:relative}.fold>input,.fold>label{display:none}
+@media (max-width:640px){.fold>input{display:block;position:absolute;bottom:0;left:0;width:1px;height:1px;margin:0;opacity:0}.fold>label{display:grid;place-items:center;min-height:48px;margin-top:.8rem;padding:.4rem 1rem;border:2px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font-weight:700;font-size:1rem;line-height:1.3;text-align:center;cursor:pointer}.fold>input:focus-visible~label{outline:3px solid var(--link);outline-offset:2px}.fold>input:checked~label{display:none}
+/* Opening the list must not move the page. */html{overflow-anchor:none}.fold>input:checked{position:fixed;top:50%;bottom:auto}
+.f8>input:not(:checked)~.tw tbody tr:nth-child(n+9),.f10>input:not(:checked)~.tw tbody tr:nth-child(n+11),.f15>input:not(:checked)~.tw tbody tr:nth-child(n+16),.f3>input:not(:checked)~.tb>li:nth-child(n+4){display:none}}</style>

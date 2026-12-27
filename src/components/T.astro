@@ -1,0 +1,4 @@
+---
+import { team, color } from '../lib/data.mjs'; const t = team[Astro.props.id];
+---
+{t.url ? <a class="tm" href={t.url} style={`--c:${color(t.id)}`}>{t.name}</a> : <span class="tm" style={`--c:${color(t.id)}`}>{t.name}</span>}
