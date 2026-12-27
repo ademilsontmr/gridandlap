@@ -19,10 +19,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node scripts/trends.mjs --json "$RUNNER_TEMP/topics.json" | tee "$RUNNER_TEMP/topics.txt"
+      - run: node scripts/trends.mjs --json "$RUNNER_TEMP/topics.json" --briefs "$RUNNER_TEMP/briefs.txt" | tee "$RUNNER_TEMP/topics.txt"
       - name: Save in the branch trends
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan trends && git rm -rfq . && cp "$RUNNER_TEMP"/topics.* .
-          git add topics.json topics.txt && git commit -qm "[CF-Pages-Skip] Search trends" && git push -qf origin trends
+          git checkout -q --orphan trends && git rm -rfq . && cp "$RUNNER_TEMP"/topics.* "$RUNNER_TEMP/briefs.txt" .
+          git add topics.json topics.txt briefs.txt && git commit -qm "[CF-Pages-Skip] Search trends" && git push -qf origin trends

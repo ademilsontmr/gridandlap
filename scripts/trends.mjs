@@ -1,8 +1,8 @@
 // What people search for about Formula 1 in English, from two public Google feeds:
 //   1. Google Trends, "trending now": searches that are rising today, with their approximate volume. It covers every subject, so F1 shows up only when it is hot.
 //   2. Google autocomplete: the most common ways to complete a search, in order. It gives a ranking, not a number of searches.
-// Usage: node scripts/trends.mjs [--json file]. The Trends "explore" page does not accept automatic reading, so it is not used.
-import './json-hook.mjs'; import { writeFile } from 'node:fs/promises'; import { pathToFileURL } from 'node:url';
+// Usage: node scripts/trends.mjs [--json file] [--briefs file]. Briefs: the questions and related searches of the best topics (scripts/seo.mjs). The Trends "explore" page does not accept automatic reading, so it is not used.
+import './json-hook.mjs'; import { writeFile } from 'node:fs/promises'; import { pathToFileURL } from 'node:url'; import { brief } from './seo.mjs';
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; site-build)' }; const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const MARKETS = ['us', 'gb', 'au', 'ca'], TREND = ['US', 'GB', 'AU', 'CA', 'IE'];
 const NOISE = /\b(games?|gameplay|ps[45]|xbox|steam|pc|switch|roblox|cheats?|setups?|mods?|liver(y|ies) codes?|wallpapers?|movie|film|cast|netflix|reddit|streams?|streaming|crack|free|bet|bets|betting|odds|fantasy|lego|shirts?|hats?|caps?|merch|jackets?|toys?|hot wheels|cards?|posters?|wife|girlfriend|husband|boyfriend|kids?|net worth|salary|salaries|height|age|instagram|visa|car insurance|f150|savannah|keyboard|excel)\b/;
 export const key = (s) => [...new Set(s.toLowerCase().replace(/formula (1|one)/g, 'f1').split(/[^\p{L}\p{N}]+/u).filter((w) => w && !['the', 'a', 'of', 'in', 'for', 'is', 'to'].includes(w)))].sort().join(' ');
@@ -23,6 +23,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (!hits.length && !seen) throw new Error(`Google did not answer: ${errors[0]}`);
   const used = new Set(read().map((a) => key(a.meta.keyword))); const l = rank(hits, trending, used); const out = { checked: now.toISOString(), trendingSeen: seen, trendingF1: trending, errors: errors.slice(0, 5), topics: l.slice(0, 120) };
   const f = argv[argv.indexOf('--json') + 1]; if (argv.includes('--json')) await writeFile(f, `${JSON.stringify(out, null, 1)}\n`);
+  if (argv.includes('--briefs')) { const top = l.filter((t) => !t.used).slice(0, 40), out = new Array(top.length); let i = 0; const work = async () => { while (i < top.length) { const n = i++, b = await brief(top[n].keyword); out[n] = `## ${top[n].keyword}\nQuestions: ${b.questions.join('; ') || 'none'}\nRelated: ${b.related.join('; ') || 'none'}`; } }; await Promise.all([work(), work(), work()]); await writeFile(argv[argv.indexOf('--briefs') + 1], `Checked ${now.toISOString()}. Google searches in English around each topic, most common first.\n\n${out.join('\n\n')}\n`); }
   console.log(`Google Trends: ${seen} rising searches read, ${trending.length} about F1${trending.length ? `: ${trending.map((t) => `${t.q} (${t.traffic}+ in ${t.geo})`).join('; ')}` : ''}. Suggestions: ${hits.length}. Errors: ${errors.length}${errors[0] ? ` (${errors[0]})` : ''}`);
   for (const [i, t] of l.slice(0, 60).entries()) console.log(`${String(i + 1).padStart(2)}. ${t.keyword}  [${t.score}, ${t.markets.join('/')}${t.trending ? `, rising: ${t.trending}` : ''}]${t.used ? '  ALREADY WRITTEN' : ''}`);
 }

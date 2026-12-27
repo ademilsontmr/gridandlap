@@ -35,8 +35,21 @@ The build draws a share image for each article from `h1`, `big` and `art`. No tw
 - No padding: every paragraph gives a fact, a number or an explanation. The checker refuses common empty phrases and repeated sentences.
 - Never invent. What cannot be confirmed stays out.
 
+## SEO
+
+`node scripts/seo.mjs brief "<keyword>"` lists the questions and related searches people type in Google in English. Choose `secondary` and the question headings from it. `node scripts/seo.mjs audit <file>` gives a score from 0 to 100, and `news.mjs check` needs 85:
+
+- Title of 35 to 60 characters with every word of the keyword, near the beginning. Slug with the words of the keyword, 8 at most.
+- First paragraph of 80 words at most that answers the search. Every `secondary` search answered in the text.
+- One heading with the words of the keyword and one with a question people ask, answered right below it.
+- Reading ease of 50 or more, few sentences over 30 words, paragraphs of 110 words at most, sections of 40 to 350 words, a table or a list, and links whose words say where they go.
+
+The score helps the reader find and understand the text. Never add a sentence, a repeated keyword or an unconfirmed fact only to raise it.
+
+The site itself already adds the structured data (NewsArticle, breadcrumbs), the canonical address, the sitemap and the notice to the search engines.
+
 ## Useful commands
 
 - `node scripts/news.mjs list`: all articles with keyword, picture and links.
-- `node scripts/trends.mjs`: what people search for. The branch `trends` has a copy made at 04:17 and 16:17 in Brasilia: `git show origin/trends:topics.txt`.
+- `node scripts/trends.mjs`: what people search for. The branch `trends` has a copy made at 04:17 and 16:17 in Brasilia: `git show origin/trends:topics.txt`, and `git show origin/trends:briefs.txt` for the questions and related searches of the 40 best topics. Where Google cannot be reached, use these copies.
 - `node --import ./scripts/json-hook.mjs script.mjs`: runs a script that imports `src/lib/data.mjs` (`driver`, `team`, `circuit`, `byYear`, `standings`, `champion`), to count wins, points and places.
