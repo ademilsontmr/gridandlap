@@ -97,7 +97,7 @@ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidde
 form{margin:0}button{min-height:40px;padding:.4rem .9rem;border:1px solid var(--blue);border-radius:8px;background:var(--card);color:var(--blue);font:600 .9rem system-ui,sans-serif;cursor:pointer}button:hover{background:var(--blue-bg)}button:disabled{opacity:.5;cursor:default}nav button{min-height:0;padding:.55rem 1rem;font-size:1rem;line-height:1.5;background:#fff;color:#0c3b2e;border-color:#fff}nav button:hover{background:#e0efe7}nav form+a{background:none!important;color:#fff!important;border-color:#6d9384!important}.info{margin:1.4rem 0 0;padding:.9rem 1.1rem;border-radius:12px;background:var(--blue-bg);color:var(--blue)}.more{color:var(--soft);font-size:.9rem}
 @media(max-width:400px){.chart{gap:.1rem;padding:.9rem .2rem}.chart small{font-size:.72rem}.chart b{font-size:.8rem}}@media(max-width:700px){nav form{flex:1}nav button{width:100%}td:empty{display:none}}`;
 
-export function panel({ S, status, error, history, historyError, t: now, msg, ready, site = 'https://gridandlap.com', repo = 'ademilsontmr/gridandlap' }) {
+export function panel({ bing, S, status, error, history, historyError, t: now, msg, ready, site = 'https://gridandlap.com', repo = 'ademilsontmr/gridandlap' }) {
   const runs = S.runs, last = runs[0], off = Boolean(S.pending), N = S.notice;
   const review = status?.review ?? [], changes = status?.changes ?? [];
   const builds = S.month === brt(now).toISOString().slice(0, 7) ? S.builds : 0; // the counter restarts at the first check of each month
@@ -120,6 +120,7 @@ export function panel({ S, status, error, history, historyError, t: now, msg, re
     builds >= MONTH_CAP && 'O robô chegou ao limite de publicações do mês.',
     article > 0 && now - article > 26 * H && `Nenhum artigo novo desde ${when(article)}. ${link('https://claude.ai/code/routines', 'Ver a rotina')}`,
     N?.error && `O último aviso ao IndexNow falhou, em ${when(N.t)}: ${e(N.error)}. Tento de novo em 20 minutos.`,
+    bing?.error && `O último aviso ao Bing falhou, em ${when(Date.parse(bing.tried))}: ${e(bing.error)}. Tento de novo a cada hora.`,
     review.length > 0 && `<a href="#revisar">${plural(review.length, 'dado precisa', 'dados precisam')} da sua revisão</a>`,
   ].filter(Boolean);
   const kpi = (label, value, note, bad) => `<div${bad ? ' class="bad"' : ''}><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
@@ -154,5 +155,5 @@ ${fold(
     `Últimas execuções (${Math.min(runs.length, 25)})`,
     table(['Quando', 'Tipo', 'Fontes', 'Novidades', 'Páginas', 'Resultado'], runs.slice(0, 25).map((r) => [when(r.t), e(RUNS[r.kind] ?? r.kind), n(r.sources), e(r.changed.join(', ') || '–'), n(r.pages), result(r)]), 'Ainda não rodou.'),
   )}
-<footer>Publicações no mês: ${builds} de ${MONTH_CAP}. Aviso ao IndexNow: ${N?.count && N.via ? `${plural(N.count, 'página', 'páginas')}${N.error ? '' : ` em ${when(N.t)}`} por ${e(N.via)}` : 'nenhum ainda'}. Dados: F1DB (CC BY 4.0). Site independente, sem ligação com a Formula 1, a FIA ou as equipes.</footer></main></body></html>`;
+<footer>Publicações no mês: ${builds} de ${MONTH_CAP}. Aviso ao IndexNow: ${N?.count && N.via ? `${plural(N.count, 'página', 'páginas')}${N.error ? '' : ` em ${when(N.t)}`} por ${e(N.via)}` : 'nenhum ainda'}. Bing: ${bing?.count ? `${plural(bing.count, 'página', 'páginas')} em ${when(Date.parse(bing.t))}` : 'nenhum aviso ainda'}. Dados: F1DB (CC BY 4.0). Site independente, sem ligação com a Formula 1, a FIA ou as equipes.</footer></main></body></html>`;
 }

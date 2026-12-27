@@ -78,3 +78,4 @@ nav.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}nav.
 @media (max-width:640px){.pt .av{overflow:hidden}.pt span.av{font-size:2rem!important}#drivers .vt :is(th,td){padding-inline:.25rem}#drivers .vt thead th{font-size:.76rem}.hp h1.lw{font-size:1.45rem}}@media (max-width:340px){.head .hp h1.lw{font-size:1.12rem}.sk :is(th,td){padding-inline:.14rem!important}.s .nme b{font-size:.82rem}.s :is(th,td){padding-inline:.12rem}.s .pts small{white-space:normal;font-size:.66rem;letter-spacing:-.03em}}
 
 @media (max-width:640px){.rs .pts .mob{white-space:normal;max-width:7rem;margin-left:auto}}@media (max-width:400px){.rs .pts .mob{max-width:5.9rem;overflow-wrap:normal}}@media (min-width:641px) and (max-width:900px){.rs table :is(td,th).x{white-space:normal;padding-inline:.5rem}}
+.hs{min-width:0}.hs .shr{margin:.7rem 0 -.6rem -.6rem}@media (max-width:640px){.hp .hs{grid-column:1/-1}.hs .shr{margin:.4rem 0 -.5rem -.6rem}}

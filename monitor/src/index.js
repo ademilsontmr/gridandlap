@@ -1,6 +1,7 @@
 // Watches the Formula 1 data source and asks Cloudflare Pages for a new build only when something changed.
 // Visitors never reach this Worker. If it stops, the site stays online with its last data.
 import { run, CATS } from './core.js'; import { panel } from './panel.js';
+const BING = 'https://raw.githubusercontent.com/ademilsontmr/gridandlap/indexnow/bing.json'; // written by .github/workflows/indexnow.yml
 const HEAD = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
 const digest = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 export async function allowed(request, password) {
@@ -21,7 +22,7 @@ export default {
       return new Response(null, { status: 303, headers: { location: `/?m=${encodeURIComponent(`${CATS[cat].name}: ${log.action}`)}` } });
     }
     const read = async (name) => { const r = await fetch(`${env.DATA}/data/${name}?t=${Date.now()}`); if (r.status === 404) return null; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
-    const [S, status, history] = await Promise.all([env.KV.get('state', 'json'), ...['status.json', 'history.json'].map((f) => read(f).then((value) => ({ value }), (x) => ({ value: null, error: x.message })))]);
-    return new Response(panel({ S: S ?? { runs: [], builds: 0, pending: null }, status: status.value, error: status.error ?? (status.value ? null : 'HTTP 404'), history: history.value, historyError: history.error, t: Date.now(), msg: url.searchParams.get('m')?.slice(0, 200), ready: Boolean(env.DEPLOY_HOOK_URL), site: env.SITE }), { headers: HEAD });
+    const [S, bing, status, history] = await Promise.all([env.KV.get('state', 'json'), fetch(BING).then((r) => (r.ok ? r.json() : null)).catch(() => null), ...['status.json', 'history.json'].map((f) => read(f).then((value) => ({ value }), (x) => ({ value: null, error: x.message })))]);
+    return new Response(panel({ bing, S: S ?? { runs: [], builds: 0, pending: null }, status: status.value, error: status.error ?? (status.value ? null : 'HTTP 404'), history: history.value, historyError: history.error, t: Date.now(), msg: url.searchParams.get('m')?.slice(0, 200), ready: Boolean(env.DEPLOY_HOOK_URL), site: env.SITE }), { headers: HEAD });
   },
 };

@@ -1,5 +1,6 @@
 // The automatic updates: what the robot decides, what the build accepts and what the panel shows.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { run, slotOf, nextRun, ended, probe, CATS, RELEASE, NEWS, calendar, MONTH_CAP } from '../monitor/src/core.js'; import { panel } from '../monitor/src/panel.js'; import monitor, { allowed } from '../monitor/src/index.js'; import { guard } from '../scripts/guard.mjs'; import { settle, chronicle } from '../scripts/finish.mjs';
+import { tell } from '../scripts/bing.mjs';
 const T = (s) => Date.parse(s); const RACE = T('2027-03-14T15:00:00Z'); const CAL = calendar(2027); const SHA = 'a'.repeat(40);
 function world({ tag = 'v2', sha = SHA, next = [['Bahrain 2027', RACE]], built = '2027-03-10T00:00:00Z', hook = 200, down = false, post = 'a' } = {}) {
   const store = {}, calls = []; const w = { calls, tag, built, hook, store, writes: 0, kv: { get: async (k) => (store[k] ? JSON.parse(store[k]) : null), put: async (k, v) => { w.writes++; store[k] = v; } } };
@@ -32,6 +33,10 @@ test('failures are recorded, repeated ones pause the race checks, and the month 
 test('search engines are told only when the domain itself serves the key', async () => {
   const w = world(); const sent = []; let ready = false; const base = w.fetcher; const fetcher = async (u, o) => (u === 'https://s/k.txt' ? new Response(ready ? 'k' : '', { status: ready ? 200 : 404 }) : u.includes('pages.json') ? Response.json({ '/': ['h', w.built], '/a/': ['h', '2020-01-01T00:00:00Z'], '/404.html': ['h', w.built] }) : /indexnow/.test(u) ? (sent.push(JSON.parse(o.body)), new Response('', { status: 200 })) : base(u, o));
   await w.go('2027-03-10T10:00:00Z', { key: 'k', fetcher }); assert.equal(sent.length, 0); ready = true; await w.go('2027-03-10T10:10:00Z', { key: 'k', fetcher }); assert.deepEqual(sent[0].urlList, ['https://s/', 'https://s/a/']); await w.go('2027-03-10T10:20:00Z', { key: 'k', fetcher }); assert.equal(sent.length, 1);
+});
+test('Bing hears once about each change, and a refusal is tried again', async () => {
+  const sent = []; let code = 429; const pages = { '/': ['h', '2027-03-01T10:00:00Z'], '/a/': ['h', '2027-02-01T10:00:00Z'], '/404.html': ['h', '2027-03-01T10:00:00Z'] }; const fetcher = async (u, o) => (u.endsWith('k.txt') ? new Response('k') : u.includes('pages.json') ? Response.json(pages) : (sent.push(JSON.parse(o.body).urlList), new Response('', { status: code }))); const go = (state) => tell({ state, site: 'https://s', key: 'k', now: '2027-03-01T11:00:00Z', fetcher });
+  const no = await go({}); assert.match(no.error, /429/); assert.equal(no.built, undefined); code = 202; const yes = await go(no); assert.equal(yes.count, 2); assert.equal(yes.error, undefined); assert.deepEqual(sent[1], ['https://s/', 'https://s/a/']); assert.equal(await go(yes), null); pages['/a/'][1] = '2027-03-02T10:00:00Z'; await go(yes); assert.deepEqual(sent.at(-1), ['https://s/a/']); assert.equal(sent.length, 3);
 });
 test('the build lists what changed and stops when the data cannot be right', () => {
   const old = { release: 'v2026.9.0', season: 2026, names: { a: 'Ana', b: 'Bo' }, races: { 1: ['X 2026', 'Ana', 'h1', '2026-03-08'] }, calendar: { 2: ['Y 2026', '2026-03-15 07:00', 'c'], 3: ['Z 2026', '2026-04-01', 'c'] }, points: { drivers: { a: 25 }, teams: {} }, drivers: { a: '1' }, teams: {}, circuits: {} };

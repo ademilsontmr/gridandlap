@@ -2,7 +2,7 @@
 import { flagMark } from '../lib/mark.mjs';
 import '@fontsource-variable/montserrat/wght.css'; import '@fontsource-variable/inter/wght.css'; import '../styles/global.css';
 import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url'; import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import Footer from '../components/Footer.astro'; import { SITE, NAME, ogOf } from '../lib/site.mjs'; import { meta } from '../lib/data.mjs';
+import Footer from '../components/Footer.astro'; import Share from '../components/Share.astro'; import { SITE, NAME, ogOf } from '../lib/site.mjs'; import { meta } from '../lib/data.mjs';
 const { title, description, h1, lede, crumbs = [], schema = [], kind = 'WebPage', about, bare = false, noindex = false, type = 'website', modified } = Astro.props;
 const path = Astro.url.pathname; const url = SITE + path; const img = SITE + ogOf(path); const trail = [['Home', '/'], ...crumbs]; const day = modified ?? meta.updated.slice(0, 10);
 const graph = [
@@ -34,7 +34,7 @@ const cur = (h) => (path === h ? 'page' : path.startsWith(h) ? 'true' : undefine
 <nav class="nav" aria-label="Main"><ul>{nav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}<li><details class="more"><summary class:list={{ on: more.some(([, l]) => l.some(([, h]) => cur(h))) }}>More<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1.500 1.500 6 6 10.500 1.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></summary><div class="mb">{more.map(([t, l]) => <div><b>{t}</b><ul>{l.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></div>)}</div></details></li></ul></nav>
 <button class="sbtn" type="button" data-search aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.500 15.500 20.500 20.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" /></svg></button><details class="menu"><summary>Menu</summary><nav aria-label="Mobile"><ul>{phoneNav.map(([n, h]) => <li><a href={h} aria-current={cur(h)}>{n}</a></li>)}</ul></nav></details></div></header>
 <main id="main">
-{!bare && <div class="head"><div class:list={['wrap', { hp: Astro.slots.has('portrait') }]}><slot name="portrait" />{crumbs.length > 0 && <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>}<h1 class:list={[{ lw: Astro.slots.has('portrait') && h1.split(' ').some((w) => w.length > 11) }]}>{h1}</h1>{lede && <p class="lede">{lede}</p>}</div></div>}
+{!bare && <div class="head"><div class:list={['wrap', { hp: Astro.slots.has('portrait') }]}><slot name="portrait" />{crumbs.length > 0 && <nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n, p], i) => <li>{i < trail.length - 1 ? <a href={p}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}</ol></nav>}<h1 class:list={[{ lw: Astro.slots.has('portrait') && h1.split(' ').some((w) => w.length > 11) }]}>{h1}</h1>{lede && <p class="lede">{lede}</p>}{!noindex && type !== 'article' && <div class="hs"><Share path={path} text={title} /></div>}</div></div>}
 <slot />
 </main>
 <Footer />

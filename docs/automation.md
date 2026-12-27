@@ -42,6 +42,10 @@ F1DB usually publishes a race between 3 and 13 hours after the finish. A build s
 
 The commit of an article starts with `[CF-Pages-Skip]`, so it does not use a build of its own. The rules are in `docs/news-format.md` and `scripts/news.mjs`. A refused article changes nothing, and the panel warns after 26 hours without a new one. To stop the articles, pause the task at claude.ai/code/routines.
 
+## Search engines
+
+Google and Bing read `sitemap.xml`. New and changed pages are also announced with IndexNow, twice: the Worker tells the first engine that accepts (Bing refuses the addresses of Cloudflare), and the workflow "Bing notice" (`.github/workflows/indexnow.yml`, every hour) tells Bing itself with `scripts/bing.mjs`. Only pages whose content changed are sent. The branch `indexnow` remembers the last notice, and the panel shows both.
+
 ## Checks before anything goes live
 
 - An older release, a result that disappears or a sudden drop in drivers, teams or circuits stops the build.

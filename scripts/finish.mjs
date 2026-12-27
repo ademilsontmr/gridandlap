@@ -2,8 +2,8 @@
 // engines the truth. It also keeps the list of pages created or updated in the last days, for the Control Center.
 import { readdir, readFile, writeFile } from 'node:fs/promises'; import { createHash } from 'node:crypto'; import { pathToFileURL } from 'node:url'; import { execFileSync } from 'node:child_process'; import { live } from './guard.mjs'; import { SITE } from '../src/lib/site.mjs';
 const STAMP = /"dateModified":"(\d{4}-\d\d-\d\d)"/; const unescape = (s) => s.replace(/&#38;|&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;|&#34;/g, '"');
-/** The content of a page: title, description, text and links of its main part. The header, the footer and the styles do not count. */
-export const content = (html) => [html.match(/<title>.*?<\/title>/s)?.[0], html.match(/<meta name="description"[^>]*>/)?.[0], (html.match(/<main[\s\S]*<\/main>/)?.[0] ?? html).replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]*?(?:(href|src)="([^"]*)")?[^>]*>/g, (m, a, b) => (b ? ` ${b} ` : ' ')).replace(/\/_astro\/[^\s"]+/g, '').replace(/\s+/g, ' ')].join('\n');
+/** The content of a page: title, description, text and links of its main part. The header, the footer, the styles and the share buttons under the title do not count. */
+export const content = (html) => [html.match(/<title>.*?<\/title>/s)?.[0], html.match(/<meta name="description"[^>]*>/)?.[0], (html.match(/<main[\s\S]*<\/main>/)?.[0] ?? html).replace(/<div class="hs"[\s\S]*?<\/ul>[\s\S]*?<\/div>/, '').replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]*?(?:(href|src)="([^"]*)")?[^>]*>/g, (m, a, b) => (b ? ` ${b} ` : ' ')).replace(/\/_astro\/[^\s"]+/g, '').replace(/\s+/g, ' ')].join('\n');
 /** `data` is the date of the data, which every page starts with. Articles have a date of their own and keep it. */
 export function settle(html, now, prev, data) {
   const hash = createHash('sha256').update(content(html)).digest('base64url').slice(0, 12); const changed = !prev || prev[0] !== hash; const at = changed ? now : prev[1]; const own = html.match(STAMP)?.[1];

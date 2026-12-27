@@ -1,0 +1,29 @@
+# Tells Bing about new and changed pages (IndexNow). Every hour, because a race result can be published at any time; without changes it sends nothing.
+# The branch "indexnow" remembers the last notice and always has one commit.
+name: Bing notice
+on:
+  schedule:
+    - cron: "52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: indexnow
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Send what changed
+        run: |
+          if git fetch -q origin indexnow; then git show FETCH_HEAD:bing.json > "$RUNNER_TEMP/bing.json"; else echo '{}' > "$RUNNER_TEMP/bing.json"; fi
+          cp "$RUNNER_TEMP/bing.json" "$RUNNER_TEMP/before.json"
+          node scripts/bing.mjs "$RUNNER_TEMP/bing.json"
+          cmp -s "$RUNNER_TEMP/bing.json" "$RUNNER_TEMP/before.json" && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan indexnow && git rm -rfq . && cp "$RUNNER_TEMP/bing.json" .
+          git add bing.json && git commit -qm "[CF-Pages-Skip] Last notice to Bing" && git push -qf origin indexnow
