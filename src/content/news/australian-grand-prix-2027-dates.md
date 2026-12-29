@@ -44,7 +44,7 @@ Table: Formula 1 sessions in Melbourne local time
 | Qualifying | Saturday, April 3 | 4:00 p.m. |
 | Grand Prix | Sunday, April 4 | 3:00 p.m. |
 
-The race is planned for 58 laps of a 5.278 km (3.28 miles) lap, a total of 306.124 km. Times can still change. The [2027 Australian Grand Prix page](/races/2027/australia/) shows each session in your own time zone.
+The 2027 rules cut the race distance from 305 to 290 km. By our calculation that means 55 laps of a 5.278 km (3.28 miles) lap, a total of 290.290 km, against 58 laps in 2026. Times can still change. The [2027 Australian Grand Prix page](/races/2027/australia/) shows each session in your own time zone.
 
 ### The clocks change on race day
 

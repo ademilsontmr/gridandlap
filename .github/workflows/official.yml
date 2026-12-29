@@ -1,0 +1,26 @@
+# Compares the site with the official pages of Formula 1 once a day (09:20 in Brasilia): points, winners, dates, and whether anything has stopped.
+# A difference makes the run fail, and GitHub sends an email to the owner. It changes nothing on the site.
+name: Official check
+on:
+  schedule:
+    - cron: "20 12 * * *"
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: "Falhar de propósito, para conferir se o e-mail chega"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: ${{ inputs.teste }}
+        run: echo "::error::Teste do aviso por e-mail. Nada está errado no site." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/official.mjs

@@ -1,0 +1,23 @@
+// The comparison with the official pages: what it accepts and what it reports.
+import '../scripts/json-hook.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { compare, day, plain, officialDates } from '../scripts/official.mjs'; const { planned, raceOf, races, driver } = await import('../src/lib/data.mjs');
+const now = Date.parse('2026-12-29T12:00:00Z'); const tr = (...c) => `<tr>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`; const site = 'https://s';
+const base = () => ({
+  'https://www.formula1.com/en/results/2026/drivers': tr(1, 'Kimi Antonelli ANT', 'ITA', 'Mercedes', 25) + tr(2, 'Nico Hulkenberg HUL', 'GER', 'Audi', 18), 'https://www.formula1.com/en/results/2026/team': tr(1, 'Red Bull Racing', 25) + tr(2, 'Haas F1 Team', 18),
+  'https://www.formula1.com/en/results/2026/races': tr('Las Vegas', 'Nov 21', 'Kimi Antonelli ANT', 'Mercedes', 50, '1:27'), 'https://www.formula1.com/en/racing/2027': 'Round 2 Miami 30 Apr - 02 May Testing Bahrain FORMULA 1 TESTING 2027 24 - 27 Feb Round 1 Bahrain FORMULA 1 GP 2027 12 - 14 Mar Round 2 Miami FORMULA 1 GP 2027 30 Apr - 02 May Round 3 Italy FORMULA 1 GP 2027 03 - 05 Sept',
+  [`${site}/news/`]: '<time datetime="2026-12-29">', [`${site}/seasons/2026/`]: '<tr><td>1</td><th><a href="/races/2026/las-vegas/">Las Vegas</a><small>Nov 21</small></th></tr>',
+  [`${site}/schedule/`]: '<tr><td>1</td><th><a href="/races/2027/bahrain/">B</a></th><td>Mar 12–14</td></tr><tr><td>2</td><th><a href="/races/2027/miami/">M</a></th><td>Apr 30–May 2</td></tr><tr><td>3</td><th><a href="/races/2027/italy/">I</a></th><td>Sep 3–5</td></tr>',
+});
+const data = () => ({ [`${site}/data/status.json`]: { built: '2026-12-29T09:41:00Z' }, [`${site}/data/ledger.json`]: { season: 2026, names: { a: 'Kimi Antonelli', h: 'Nico Hülkenberg', r: 'Red Bull', s: 'Haas' }, points: { drivers: { a: 25, h: 18 }, teams: { r: 25, s: 18 } }, races: { 1: ['Las Vegas 2026', 'Kimi Antonelli', 'x', '2026-11-22'] }, calendar: { 2: ['Bahrain 2027'], 3: ['Miami 2027'], 4: ['Italy 2027'] } } });
+const run = (page = {}, d = data(), t = now) => { const P = { ...base(), ...page }; return compare({ site, now: t, get: async (u) => P[u], json: async (u) => d[u] }).then((r) => r.problems); };
+test('equal data has no problem', async () => assert.deepEqual(await run(), []));
+test('each difference is reported', async () => {
+  let d = data(); d[`${site}/data/ledger.json`].points.drivers.a = 26; assert.match((await run({}, d)).join(), /kimiantonelli tem 26 no site e 25/);
+  assert.match((await run({ [`${site}/seasons/2026/`]: base()[`${site}/seasons/2026/`].replace('Nov 21', 'Nov 22') })).join(), /dia 2026-11-22 no site e 2026-11-21/); assert.match((await run({ [`${site}/schedule/`]: base()[`${site}/schedule/`].replace('May 2', 'May 9') })).join(), /etapa 2 \(miami\)/);
+  d = data(); d[`${site}/data/ledger.json`].races[1][1] = 'Nico Hülkenberg'; assert.match((await run({}, d)).join(), /Hülkenberg no site e kimiantonelli/); });
+test('a stop or an unreadable page is reported', async () => { assert.match((await run({}, data(), now + 4 * 864e5)).join(), /não é montado desde.*Sem artigo novo/); assert.match((await run({ 'https://www.formula1.com/en/results/2026/drivers': '' })).join(), /não consegui ler/); assert.match((await run({ 'https://www.formula1.com/en/racing/2027': '' })).join(), /mudado de formato/); });
+test('a race of the last hours waits for the source', async () => { const d = data(); d[`${site}/data/ledger.json`].races = {}; d[`${site}/data/status.json`].built = '2026-11-21T20:00:00Z'; assert.deepEqual(await run({ [`${site}/news/`]: '<time datetime="2026-11-22">' }, d, Date.parse('2026-11-22T12:00:00Z')), []); });
+test('names and dates', () => { assert.equal(plain('Carlos Sainz Jr.'), plain('Carlos Sainz SAI')); assert.equal(day('Sept 5', 2027), '2027-09-05'); assert.deepEqual(officialDates('Round 6 Miami X 2027 30 Apr - 02 May', 2027), { 6: '2027-05-02' }); });
+test('Las Vegas has the day of the track, and 2027 the distance of the rule', () => {
+  const v = races.filter((r) => r.c === 'las-vegas'); assert.ok(v.length >= 5); for (const r of v) assert.equal(new Date(`${r.d}T12:00:00Z`).getUTCDay(), 6, r.d); assert.equal(raceOf[v[0].id].u, '2023-11-19');
+  assert.equal(planned({ y: 2027, gp: 'x', laps: 50, km: 6.174, dist: 308.45 }).laps, 48); assert.deepEqual(planned({ y: 2028, gp: 'x', laps: 50, km: 6.174, dist: 308.45 }), {}); assert.deepEqual(planned({ y: 2027, gp: 'monaco', laps: 78, km: 3.337, dist: 260.286 }), {}); });
+test('whoever raced since 2026 keeps the page', () => assert.equal(driver['ryo-hirakawa'].url, '/drivers/ryo-hirakawa/'));

@@ -72,7 +72,7 @@ That point is now days away. Domenicali also said the target of 24 races would s
 
 Jeddah is a street circuit of about 6.17 km (3.84 miles) with 27 turns, run counterclockwise. Most of it is a chain of quick bends between walls. Organizers call it the fastest street circuit in Formula 1, with average speeds of up to 252 km/h (157 mph).
 
-The five Grands Prix held there so far each ran 50 laps, or 308.45 km. The [Jeddah circuit page](/circuits/jeddah/) has the track map and past results.
+The five Grands Prix held there so far each ran 50 laps, or 308.45 km. The 2027 rules shorten races to 290 km, which by our calculation means 48 laps here. The [Jeddah circuit page](/circuits/jeddah/) has the track map and past results.
 
 The fastest race lap on record there is 1:30.734, set by Lewis Hamilton in 2021. Qualifying laps are quicker: Max Verstappen took pole position in 2025 with 1:27.294.
 

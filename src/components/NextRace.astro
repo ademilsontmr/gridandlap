@@ -1,10 +1,10 @@
 ---
 // The next race: track map, countdown and every session of the weekend.
 import Track from './Track.astro'; import { flag } from '../lib/avatar.mjs'; import { circuit, code, date, short, iso, names, metres } from '../lib/data.mjs'; const { r } = Astro.props; const c = circuit[r.c]; const last = c.races.at(-1);
-const utc = (d, t) => `${new Date(iso(d, t)).toLocaleString('en-US', { timeZone: 'UTC', weekday: 'short', hour: 'numeric', minute: '2-digit' })} UTC`; const all = [...(r.s ?? []), ['Race', r.d, r.t]];
+const utc = (d, t) => `${new Date(iso(d, t)).toLocaleString('en-US', { timeZone: 'UTC', weekday: 'short', hour: 'numeric', minute: '2-digit' })} UTC`; const all = [...(r.s ?? []), ['Race', r.u, r.t]];
 ---
-<div class="nr"><div class="ni"><p class="k">Next race, round {r.r}</p><h2><Fragment set:html={flag(code(c.country), '', 36)} /><a href={r.url}>{r.y} {r.title}</a></h2><p class="w"><time datetime={iso(r.d, r.t)}>{date(r.d)}</time> at <a href={c.url}>{c.name}</a></p>
-{r.t && <div class="cd" data-to={iso(r.d, r.t)} role="timer" aria-label={`Countdown to the ${r.title}`}>{['days', 'hours', 'minutes'].map((u) => <span><b>–</b><small>{u}</small></span>)}</div>}
+<div class="nr"><div class="ni"><p class="k">Next race, round {r.r}</p><h2><Fragment set:html={flag(code(c.country), '', 36)} /><a href={r.url}>{r.y} {r.title}</a></h2><p class="w"><time datetime={iso(r.u, r.t)}>{date(r.d)}</time> at <a href={c.url}>{c.name}</a></p>
+{r.t && <div class="cd" data-to={iso(r.u, r.t)} role="timer" aria-label={`Countdown to the ${r.title}`}>{['days', 'hours', 'minutes'].map((u) => <span><b>–</b><small>{u}</small></span>)}</div>}
 <ol class="ss">{all.map(([n, d, t]) => <li class={n === 'Race' ? 'on' : undefined}><b>{n}</b><span>{short(d)}</span><span>{t ? <time datetime={iso(d, t)} data-local>{utc(d, t)}</time> : 'To be set'}</span></li>)}</ol></div>
 <a class="nm2" href={c.url}><Track layout={c.now.id} dir={c.dir} label={`Track map of ${c.name}`} lap={15} /><span>{metres(c.now.km)}, {c.now.turns} turns{last && <>. Last winner: {names(last)}, {last.y}</>}</span></a></div>
 <script is:inline>(function(){var e=document.querySelector('.cd');if(!e)return;var b=e.querySelectorAll('b'),to=+new Date(e.dataset.to);function f(){var m=Math.floor((to-Date.now())/6e4);if(m<0){e.hidden=true;return}[Math.floor(m/1440),Math.floor(m/60)%24,m%60].forEach(function(v,i){b[i].textContent=v})}f();setInterval(f,2e4)})()</script>

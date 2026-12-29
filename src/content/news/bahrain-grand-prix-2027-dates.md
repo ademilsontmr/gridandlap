@@ -78,7 +78,7 @@ The Race reported that tire supplier Pirelli needs at least seven weeks to ship 
 
 ## What is the circuit at Sakhir like?
 
-The lap is 5.412 km (3.36 miles) long with 15 turns. The Grand Prix is planned for 57 laps, a distance of 308.238 km. The [Bahrain circuit page](/circuits/bahrain/) has the track map and past results.
+The lap is 5.412 km (3.36 miles) long with 15 turns. The 2027 rules cut the race distance from 305 to 290 km, which by our calculation means 54 laps and 292.002 km, against 57 laps before. The [Bahrain circuit page](/circuits/bahrain/) has the track map and past results.
 
 ## Who has won the Bahrain Grand Prix at Sakhir?
 

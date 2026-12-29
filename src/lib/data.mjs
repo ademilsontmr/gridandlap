@@ -19,12 +19,19 @@ const COLOR = { mercedes: '#00a19b', ferrari: '#c8102e', 'red-bull': '#1e3a8a', 
 export const color = (id) => COLOR[id] ?? '#8a9a92';
 const now = new Set(Object.values(lineup).flat().map((x) => x[0]));
 export const photos = photos_; export const logos = logos_;
-export const drivers = Object.entries(D).map(([id, d]) => { const page = now.has(id) || d.podiums > 0 || d.starts >= 30; return { id, ...d, photo: !!photos_[id], current: now.has(id), url: page ? `/drivers/${id}/` : null }; });
+// A page that has been online stays: whoever raced since 2026 keeps it after leaving the grid, because articles and search engines link to it.
+const kept = (l) => l?.some((y) => y[0] >= 2026 && y[2] > 0);
+export const drivers = Object.entries(D).map(([id, d]) => { const page = now.has(id) || d.podiums > 0 || d.starts >= 30 || kept(years.drivers[id]); return { id, ...d, photo: !!photos_[id], current: now.has(id), url: page ? `/drivers/${id}/` : null }; });
 export const driver = Object.fromEntries(drivers.map((d) => [d.id, d]));
-export const teams = Object.entries(T).map(([id, t]) => { const page = !!lineup[id] || t.podiums > 0 || t.starts >= 50; return { id, ...t, logo: logos_[id] ? [logos_[id].w, logos_[id].h] : null, name: id === 'lotus-f1' ? 'Lotus F1 Team' : t.name, current: !!lineup[id], url: page ? `/teams/${id}/` : null }; });
+export const teams = Object.entries(T).map(([id, t]) => { const page = !!lineup[id] || t.podiums > 0 || t.starts >= 50 || kept(years.teams[id]); return { id, ...t, logo: logos_[id] ? [logos_[id].w, logos_[id].h] : null, name: id === 'lotus-f1' ? 'Lotus F1 Team' : t.name, current: !!lineup[id], url: page ? `/teams/${id}/` : null }; });
 export const team = Object.fromEntries(teams.map((t) => [t.id, t]));
 
-export const races = races_.map((r) => ({ ...r, url: `/races/${r.y}/${r.gp}/`, title: gps[r.gp][1], res: results[r.id] ?? null }));
+// The source dates every race in UTC. Las Vegas starts on Saturday night, which is already Sunday in UTC, so `d` is the day at the track and `u` the day in UTC, the one that goes with the time `t`.
+const NIGHT = new Set(['las-vegas']); const back = (d) => new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10); const atTrack = (r, d, t) => (NIGHT.has(r.c) && (!t || t < '08:00') ? back(d) : d);
+// 2027 sporting rules of the FIA, article B2.5.2: the fewest laps that pass 290 km (Monaco 260 km), back to 305 km in 2028. The source still lists the laps of 305 km, so the ones of a race to come are counted here until it is corrected.
+export const RULE = { 2027: 290 };
+export function planned(r) { const max = RULE[r.y]; if (!max || r.gp === 'monaco' || !(r.dist > 300)) return {}; const off = r.laps * r.km - r.dist; let n = 1; while (n * r.km - off <= max) n++; return n < r.laps ? { laps: n, dist: +(n * r.km - off).toFixed(3), was: r.laps } : {}; }
+export const races = races_.map((r) => ({ ...r, ...(results[r.id] ? {} : planned(r)), u: r.d, d: atTrack(r, r.d, r.t), from: r.s?.length ? atTrack(r, r.s[0][1], r.s[0][2]) : null, url: `/races/${r.y}/${r.gp}/`, title: gps[r.gp][1], res: results[r.id] ?? null }));
 export const raceOf = Object.fromEntries(races.map((r) => [r.id, r])); export const byYear = {}; for (const r of races) (byYear[r.y] ??= []).push(r);
 export const done = races.filter((r) => r.res); export const upcoming = races.filter((r) => !r.res);
 export const winners = (r) => r.res.r.filter((x) => x[0] === '1'); export const names = (r) => list(winners(r).map((x) => driver[x[1]].name));

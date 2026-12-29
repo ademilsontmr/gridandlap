@@ -60,6 +60,14 @@ Google and Bing read `sitemap.xml`. New and changed pages are also announced wit
 
 After the first race of a new season, check: `src/data/news-2027-lineup.json` and `src/lib/topic-story.mjs` describe the winter before 2027 and need a new text for the next one. New drivers need a photo and notes, but the pages work without them.
 
+## Official check
+
+F1DB is a volunteer database. Every day at 09:20 the workflow "Official check" (`scripts/official.mjs`) reads formula1.com and compares it with the site that is online: points of drivers and teams, winners and days of the races, and the calendar to come. It also fails when a whole day passes without an article or the site is not built for 3 days. GitHub sends an email for each failure. For 36 hours after a race the points and results are not compared, because the source is still late.
+
+- `d` of a race in `src/lib/data.mjs` is the day at the track and `u` the day in UTC. Only Las Vegas differs. Use `iso(r.u, r.t)` for the exact moment.
+- The 2027 rules of the FIA (section B, article B2.5.2) set 290 km for a race, and 260 km in Monaco. `planned()` counts the laps of the races to come until F1DB corrects them. The rule returns to 305 km in 2028.
+- A driver or team that raced since 2026 keeps the page after leaving the grid, so no address is lost when a season starts.
+
 ## Free plan use
 
 | Limit | Allowed | This system |
